@@ -200,11 +200,10 @@
   .flight-row .body{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:5px; min-width:0; }
   .flight-row .route{ font-family:var(--sans); font-size:14.5px; font-weight:700; }
   .flight-row .fdate{ font-size:11.5px; color:var(--grafito-oscuro); }
-  .flight-row .aircraft-row{ display:flex; align-items:baseline; gap:8px; margin-top:2px; }
-  .flight-row .aircraft-name{ font-family:var(--sans); font-size:12.5px; font-weight:700; }
-  .flight-row .aircraft-cap{ font-size:10.5px; color:var(--plata-aerodinamica); }
-  .flight-row .thumb-col{ width:92px; flex-shrink:0; display:flex; flex-direction:column; gap:6px; }
-  .flight-row .thumb{ width:92px; height:80px; flex-shrink:0; position:relative; border-radius:10px; overflow:hidden; }
+  .flight-row .aircraft-row{ margin-top:2px; }
+  .flight-row .aircraft-name{ font-family:var(--sans); font-size:12.5px; font-weight:700; line-height:1.3; }
+  .flight-row .aircraft-cap{ display:block; font-size:10.5px; color:var(--plata-aerodinamica); margin-top:1px; }
+  .flight-row .thumb{ width:84px; height:84px; flex-shrink:0; position:relative; border-radius:10px; overflow:hidden; }
   .flight-row .thumb img{ width:100%; height:100%; object-fit:cover; }
   .flight-row .thumb .badge{
     position:absolute; bottom:6px; left:6px; font-size:8.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
@@ -218,7 +217,7 @@
   .flight-row .thumb .fav-btn svg{ width:14px; height:14px; }
   .flight-row .thumb .fav-btn.active{ color:var(--rojo-guindo-claro); }
   .flight-row .thumb .fav-btn.active svg{ fill:currentColor; }
-  .flight-row .price-block{ text-align:right; }
+  .flight-row .price-block{ text-align:right; flex-shrink:0; }
   .flight-row .price{ font-size:13px; font-weight:800; color:var(--rojo-guindo); }
   .flight-row .modality{ font-size:9px; color:var(--plata-aerodinamica); text-transform:uppercase; letter-spacing:.03em; margin-top:1px; }
 
@@ -1306,17 +1305,15 @@
     const tier = tierForFlight(f.departureIso);
     const t = TIER_META[tier];
     return `<div class="flight-row" data-id="${f.id}" style="margin-bottom:10px;">
+      <div class="thumb"><img src="${f.img}" alt="${f.to}"><span class="badge ${t.cls}">${tier}</span>${favButton(f)}</div>
       <div class="body">
         <div class="route">${f.from} → ${f.to}</div>
         <div class="fdate">${f.fullDate}</div>
         <div class="aircraft-row"><span class="aircraft-name">${f.aircraft}</span><span class="aircraft-cap">${f.pax}</span></div>
       </div>
-      <div class="thumb-col">
-        <div class="thumb"><img src="${f.img}" alt="${f.to}"><span class="badge ${t.cls}">${tier}</span>${favButton(f)}</div>
-        <div class="price-block">
-          <div class="price">${f.price}</div>
-          <div class="modality">Aeronave completa</div>
-        </div>
+      <div class="price-block">
+        <div class="price">${f.price}</div>
+        <div class="modality">Aeronave completa</div>
       </div>
     </div>`;
   }
