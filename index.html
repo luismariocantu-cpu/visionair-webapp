@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VisionAir</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VisionAir">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --negro-carbono:#111111;
+    --rojo-guindo:#610B0F;
+    --rojo-guindo-claro:#9A171C;
+    --gris-niebla:#D9D9D9;
+    --blanco-nube:#F7F7F7;
+    --grafito-oscuro:#2B2B2B;
+    --plata-aerodinamica:#B7B7B7;
+    --serif:'Playfair Display', Georgia, serif;
+    --sans:'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  html,body{ overscroll-behavior:none; }
+  body{
+    font-family:var(--sans);
+    font-weight:300;
+    background:var(--negro-carbono);
+    color:#fff;
+  }
+  img{max-width:100%; display:block;}
+  button{font-family:inherit; cursor:pointer;}
+
+  .icon-tile{ width:56px; height:56px; border-radius:14px; flex-shrink:0; overflow:hidden;
+    background:linear-gradient(135deg, var(--grafito-oscuro), var(--negro-carbono));
+    display:flex; align-items:center; justify-content:center; padding:9px;
+    box-shadow:0 8px 18px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.08) inset; }
+  .icon-tile img{ width:100%; height:100%; object-fit:contain; display:block; }
+
+  .screen{
+    position:relative;
+    width:100%; max-width:480px; margin:0 auto;
+    height:100dvh;
+    background:var(--blanco-nube);
+    overflow:hidden;
+    color:var(--negro-carbono);
+  }
+
+  /* ---------------- VIEWS ---------------- */
+  .view{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    background:var(--blanco-nube);
+    opacity:0; transform:translateX(16px);
+    pointer-events:none;
+    transition:opacity .28s ease, transform .28s ease;
+  }
+  .view.active{ opacity:1; transform:translateX(0); pointer-events:auto; }
+  .view::before{
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background-image:url('assets/logo-mark.png');
+    background-repeat:no-repeat; background-position:center 46%; background-size:230px;
+    opacity:.05; filter:grayscale(1);
+  }
+  #view-auth::before, #view-pay::before{ opacity:.08; filter:grayscale(1) invert(1); }
+  #view-admin::before{ content:none; }
+
+  /* ---- Auth (login / registro) ---- */
+  #view-auth{
+    background:
+      radial-gradient(circle at 20% 10%, rgba(97,11,15,.4), transparent 45%),
+      radial-gradient(circle at 90% 90%, rgba(97,11,15,.2), transparent 45%),
+      var(--negro-carbono);
+    color:#fff; align-items:stretch; justify-content:flex-start;
+  }
+  .auth-scroll{ flex:1; overflow-y:auto; padding:calc(40px + env(safe-area-inset-top)) 26px 40px; display:flex; flex-direction:column; }
+  .auth-brand{ text-align:center; margin-bottom:28px; }
+  .auth-brand .icon-tile{ width:64px; height:64px; margin:0 auto 14px; }
+  .auth-brand .word{ font-family:var(--serif); font-size:20px; letter-spacing:.09em; color:var(--plata-aerodinamica); }
+  .auth-brand .word span{ color:var(--rojo-guindo); }
+  .auth-brand .tag{ font-size:11.5px; color:var(--plata-aerodinamica); margin-top:4px; letter-spacing:.04em; }
+
+  .auth-toggle{ display:flex; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:4px; margin-bottom:22px; }
+  .auth-toggle button{ flex:1; background:none; border:none; color:var(--plata-aerodinamica); font-size:12.5px; font-weight:700; letter-spacing:.02em; padding:10px; border-radius:9px; transition:.2s; }
+  .auth-toggle button.active{ background:#fff; color:var(--negro-carbono); }
+
+  .auth-form{ display:flex; flex-direction:column; gap:14px; }
+  .afield label{ display:block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--plata-aerodinamica); margin-bottom:6px; }
+  .afield input{ width:100%; padding:13px 14px; border:1px solid rgba(255,255,255,.14); border-radius:9px; font-family:var(--sans); font-size:14px; background:rgba(255,255,255,.05); color:#fff; }
+  .afield input::placeholder{ color:rgba(255,255,255,.35); }
+  .afield input:focus{ outline:2px solid var(--rojo-guindo-claro); outline-offset:1px; border-color:transparent; }
+  .afield input.error{ border-color:var(--rojo-guindo-claro); }
+  .afield .err-msg{ font-size:11px; color:#F2A2A6; margin-top:6px; display:none; }
+  .afield.has-error .err-msg{ display:block; }
+
+  .auth-sub{ font-size:11px; color:var(--plata-aerodinamica); text-align:right; margin-top:-4px; }
+  .auth-submit{ width:100%; justify-content:center; margin-top:6px; }
+  .auth-note{ font-size:11.5px; color:var(--plata-aerodinamica); text-align:center; margin-top:18px; line-height:1.6; }
+  .auth-note strong{ color:#fff; }
+  .auth-switch{ text-align:center; font-size:12.5px; color:var(--plata-aerodinamica); margin-top:auto; padding-top:24px; }
+  .auth-switch a{ color:#fff; font-weight:700; text-decoration:underline; cursor:pointer; }
+
+  /* ---- Home view ---- */
+  #view-home{ background:var(--blanco-nube); }
+  .app-header{
+    background:var(--negro-carbono); color:#fff;
+    padding:calc(16px + env(safe-area-inset-top)) 20px 18px; display:flex; flex-direction:column; gap:10px;
+  }
+  .header-logo{ height:34px; width:auto; display:block; margin-bottom:2px; align-self:flex-start; object-fit:contain; filter:brightness(0) invert(1); }
+  .greet-row{ display:flex; align-items:center; gap:12px; }
+  .header-logo.home{ height:44px; margin-bottom:0; flex-shrink:0; }
+  .app-header h2{ font-family:var(--sans); font-weight:900; text-transform:uppercase; letter-spacing:.01em; font-size:19px; margin-top:2px; }
+  .app-header .sub{ font-size:12px; color:var(--plata-aerodinamica); }
+  .app-header .back-link{ display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; color:var(--plata-aerodinamica); background:none; border:none; font-family:inherit; padding:0; cursor:pointer; }
+
+  /* ---- Membresías view ---- */
+  .membership-body{ padding:18px 16px 60px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+  .membership-info-card{ background:#fff; border:1px solid #E7E4E1; border-radius:14px; padding:18px; }
+  .membership-info-card h4{ font-family:var(--sans); font-weight:900; text-transform:uppercase; letter-spacing:.01em; font-size:13.5px; margin-bottom:7px; }
+  .membership-info-card p{ font-size:12.5px; color:var(--grafito-oscuro); line-height:1.65; }
+  .membership-info-card p strong{ font-weight:800; color:var(--rojo-guindo-claro); }
+  .membership-info-card p.membership-closing{ margin-top:14px; font-family:var(--sans); font-style:italic; font-weight:300; font-size:13.5px; }
+  .membership-badge{ display:inline-block; font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--rojo-guindo); background:#F5E3E4; padding:4px 10px; border-radius:20px; margin-bottom:10px; }
+
+  .home-scroll{ flex:1; overflow-y:auto; padding:16px 16px 100px; display:flex; flex-direction:column; gap:12px; }
+  .section-label{ font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--grafito-oscuro); margin:4px 2px 2px; display:flex; justify-content:space-between; align-items:center; }
+  .section-label .link{ font-size:10px; font-weight:800; letter-spacing:.03em; text-transform:none; color:var(--rojo-guindo); }
+
+  /* ---- Home: institutional layout ---- */
+  .home-hero{ padding:4px 2px 2px; }
+  .home-hero h3{ font-family:var(--sans); font-weight:900; text-transform:uppercase; letter-spacing:.005em; font-size:13.5px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .home-hero p{ font-size:12.5px; color:var(--grafito-oscuro); margin-top:7px; line-height:1.6; }
+
+  .service-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .service-card{
+    background:#fff; border:1px solid #E7E4E1; border-radius:14px; padding:16px 14px;
+    text-align:left; display:flex; flex-direction:column; gap:9px; font-family:inherit; cursor:pointer;
+  }
+  .service-icon{ width:34px; height:34px; border-radius:10px; background:var(--rojo-guindo); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .service-icon svg{ width:17px; height:17px; }
+  .service-title{ font-family:var(--sans); font-weight:900; text-transform:uppercase; letter-spacing:.01em; font-size:12.5px; }
+  .service-sub{ font-size:10.5px; color:var(--plata-aerodinamica); line-height:1.4; }
+  .service-card.soon{ opacity:.7; cursor:default; }
+
+  .info-card{
+    background:#fff; border:1px solid #E7E4E1; border-radius:14px; padding:16px 18px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    text-align:left; font-family:inherit; width:100%; cursor:pointer;
+  }
+  .info-card h4{ font-family:var(--sans); font-weight:900; text-transform:uppercase; letter-spacing:.01em; font-size:13px; }
+  .info-card p{ font-size:11.5px; color:var(--plata-aerodinamica); margin-top:3px; line-height:1.5; }
+  .info-card .chev{ color:var(--plata-aerodinamica); font-size:19px; flex-shrink:0; }
+  .info-card.highlight{ background:linear-gradient(135deg, var(--rojo-guindo), #7A1116); border-color:transparent; }
+  .info-card.highlight h4, .info-card.highlight .chev{ color:#fff; }
+  .info-card.highlight p{ color:rgba(255,255,255,.8); }
+
+  .home-cta{ background:var(--negro-carbono); border-radius:16px; padding:20px 18px; text-align:center; margin-top:6px; }
+  .home-cta-count{ color:#fff; font-family:var(--sans); font-weight:700; font-size:14.5px; margin-bottom:13px; }
+
+  /* ---- Vuelos (search / board) tab ---- */
+  .search-bar{ display:flex; flex-direction:column; gap:8px; background:#fff; border:1px solid #E7E4E1; border-radius:12px; padding:12px; margin-bottom:4px; }
+  .search-bar .srow{ display:flex; align-items:center; gap:10px; padding:4px 2px; }
+  .search-bar .srow + .srow{ border-top:1px solid #EFECE9; }
+  .search-bar svg{ width:15px; height:15px; color:var(--rojo-guindo); flex-shrink:0; }
+  .search-bar select, .search-bar input{ border:none; font-family:var(--sans); font-size:13px; color:var(--negro-carbono); background:transparent; width:100%; }
+  .search-bar select:focus, .search-bar input:focus{ outline:none; }
+  .search-submit-btn{ width:100%; justify-content:center; margin-top:10px; }
+
+  .empty-state{ text-align:center; padding:30px 10px 10px; }
+  .empty-icon{ font-size:30px; margin-bottom:10px; opacity:.5; }
+  .empty-sub{ font-size:13.5px; color:var(--negro-carbono); margin-bottom:18px; line-height:1.6; }
+
+  .chip-scroll{ display:flex; gap:10px; overflow-x:auto; overflow-y:hidden; height:116px; flex-shrink:0; padding-bottom:4px; margin:0 -16px; padding-left:16px; padding-right:16px; }
+  .route-chip{ flex:0 0 auto; width:128px; height:106px; background:#fff; border:1px solid #E7E4E1; border-radius:12px; overflow:hidden; }
+  .route-chip img{ width:100%; height:70px; object-fit:cover; }
+  .route-chip .rc-body{ padding:8px 10px; }
+  .route-chip .rc-r{ font-size:11px; font-weight:700; line-height:1.3; }
+  .route-chip .rc-p{ font-size:10px; color:var(--rojo-guindo); font-weight:800; margin-top:3px; }
+  .fav-chip{ cursor:pointer; }
+  .fav-chip .rc-p.muted{ color:var(--plata-aerodinamica); }
+  .fav-empty{
+    flex-shrink:0; width:100%; height:106px; display:flex; align-items:center; justify-content:center;
+    text-align:center; background:#fff; border:1px dashed #D9D4CF; border-radius:12px;
+    padding:14px 22px; font-size:12px; color:var(--plata-aerodinamica); line-height:1.5;
+  }
+
+  .flight-row{
+    display:flex; gap:12px; align-items:stretch;
+    background:#fff; border:1px solid #E7E4E1; border-radius:14px; overflow:hidden;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .flight-row:active{ transform:scale(.98); }
+  .flight-row .thumb{ width:92px; flex-shrink:0; position:relative; }
+  .flight-row .thumb img{ width:100%; height:100%; object-fit:cover; }
+  .flight-row .thumb .badge{
+    position:absolute; bottom:6px; left:6px; font-size:8.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+    color:#fff; padding:3px 6px; border-radius:10px;
+  }
+  .flight-row .thumb .fav-btn{
+    position:absolute; top:6px; right:6px; width:26px; height:26px; border-radius:50%; border:none;
+    background:rgba(17,17,17,.5); backdrop-filter:blur(3px); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .flight-row .thumb .fav-btn svg{ width:14px; height:14px; }
+  .flight-row .thumb .fav-btn.active{ color:var(--rojo-guindo-claro); }
+  .flight-row .thumb .fav-btn.active svg{ fill:currentColor; }
+  .flight-row .body{ padding:10px 12px; flex:1; display:flex; flex-direction:column; justify-content:center; gap:4px; }
+  .flight-row .route{ font-family:var(--sans); font-size:14.5px; font-weight:700; }
+  .flight-row .meta{ font-size:11px; color:var(--plata-aerodinamica); }
+  .flight-row .countdown{ font-size:10.5px; font-weight:700; color:var(--plata-aerodinamica); margin-top:1px; }
+  .flight-row .countdown.urgent{ color:var(--rojo-guindo-claro); font-weight:800; }
+  .flight-row .price{ font-size:14.5px; font-weight:800; color:var(--rojo-guindo); margin-top:2px; }
+
+  .t-anticipada{ background:rgba(17,17,17,.78); color:#fff; }
+  .t-ultima{ background:var(--rojo-guindo); }
+
+  /* ---- Detail view ---- */
+  #view-detail .detail-photo{ position:relative; height:260px; flex-shrink:0; }
+  #view-detail .detail-photo img{ width:100%; height:100%; object-fit:cover; }
+  #view-detail .detail-photo::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 35%, rgba(247,247,247,0) 100%); }
+  .back-btn{
+    position:absolute; top:18px; left:16px; z-index:5;
+    width:34px; height:34px; border-radius:50%; border:none;
+    background:rgba(17,17,17,.55); color:#fff; display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(4px);
+  }
+  .detail-brand-badge{
+    position:absolute; top:18px; right:16px; z-index:5;
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(17,17,17,.55); backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center; padding:7px;
+  }
+  .detail-brand-badge img{ width:100%; height:100%; object-fit:contain; display:block; }
+  .detail-body{ flex:1; overflow-y:auto; padding:20px 20px 120px; }
+  .detail-body .route{ font-family:var(--sans); font-size:21px; font-weight:900; }
+  .detail-chip{ display:inline-flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase;
+    color:#fff; padding:5px 10px; border-radius:20px; margin-top:12px; }
+  .detail-section-label{ font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--plata-aerodinamica); margin:26px 2px 10px; }
+  .detail-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .detail-stat{ border:1px solid #E7E4E1; border-radius:10px; padding:12px 14px; }
+  .detail-stat .k{ font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--plata-aerodinamica); }
+  .detail-stat .v{ font-family:var(--sans); font-weight:700; font-size:13.5px; margin-top:4px; }
+  .detail-stat .v.price-v{ color:var(--rojo-guindo); }
+  .detail-tax-note{ font-size:11px; color:var(--plata-aerodinamica); margin-top:8px; }
+  .detail-modality{ display:inline-flex; align-items:center; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--grafito-oscuro); background:var(--gris-niebla); padding:5px 10px; border-radius:20px; margin-top:12px; margin-left:8px; }
+  .detail-countdown{ font-size:12.5px; font-weight:700; color:var(--rojo-guindo); margin-top:12px; }
+  .detail-note{ font-size:12.5px; color:var(--grafito-oscuro); margin-top:10px; line-height:1.7; padding:14px; background:#fff; border:1px dashed #D9D4CF; border-radius:10px; }
+
+  .sticky-bar{
+    position:absolute; left:0; right:0; bottom:0; z-index:10;
+    background:#fff; border-top:1px solid #E7E4E1;
+    padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+  }
+  .sticky-bar .price{ font-family:var(--sans); font-weight:900; font-size:18px; }
+  .sticky-bar .price span{ display:block; font-size:10px; color:var(--plata-aerodinamica); text-transform:uppercase; font-family:var(--sans); }
+  .cta{
+    background:var(--rojo-guindo); color:#fff; border:none; border-radius:10px;
+    font-weight:700; font-size:13.5px; letter-spacing:.03em; text-transform:uppercase;
+    padding:14px 24px; display:inline-flex; align-items:center; gap:8px;
+  }
+  .cta:active{ background:var(--rojo-guindo-claro); }
+  .cta.block{ width:100%; justify-content:center; }
+  .cta svg{ width:16px; height:16px; flex-shrink:0; }
+
+  /* ---- Pay sheet ---- */
+  #view-pay{ background:rgba(17,17,17,.55); justify-content:flex-end; }
+  .sheet{
+    background:#fff; border-radius:24px 24px 0 0; padding:22px 22px 36px; max-height:88%;
+    display:flex; flex-direction:column; gap:14px; overflow-y:auto;
+    box-shadow:0 -20px 50px rgba(0,0,0,.3);
+    transition:transform .25s ease;
+  }
+  .sheet-drag-zone{ touch-action:none; cursor:grab; padding:10px 0 14px; margin:-10px 0 -10px; }
+  .sheet .handle{ width:40px; height:4px; background:#E0DCD7; border-radius:4px; margin:0 auto; pointer-events:none; }
+  .sheet.dragging{ transition:none !important; }
+  .sheet-head{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .sheet-head .route{ font-family:var(--sans); font-weight:900; font-size:15.5px; }
+  .sheet-head .meta{ font-size:11.5px; color:var(--plata-aerodinamica); margin-top:3px; }
+  .sheet-head .total{ text-align:right; }
+  .sheet-head .total strong{ font-family:var(--sans); font-weight:900; font-size:17px; }
+  .sheet-head .total span{ display:block; font-size:9.5px; text-transform:uppercase; color:var(--plata-aerodinamica); }
+  .pay-divider{ font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--plata-aerodinamica); margin:6px 0 2px; display:flex; align-items:center; gap:8px; }
+  .pay-divider::before,.pay-divider::after{ content:""; flex:1; height:1px; background:#E7E4E1; }
+  .frow{ display:grid; gap:10px; }
+  .frow.two{ grid-template-columns:1fr 1fr; }
+  .frow.three{ grid-template-columns:2fr 1fr 1fr; }
+  .ffield label{ display:block; font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--grafito-oscuro); margin-bottom:5px; }
+  .ffield input, .ffield select{ width:100%; padding:11px; border:1px solid #E7E4E1; border-radius:8px; font-family:var(--sans); font-size:13.5px; background:#FBFAF9; color:var(--negro-carbono); }
+  .ffield input:focus, .ffield select:focus{ outline:2px solid var(--rojo-guindo); outline-offset:1px; }
+  .pay-logos{ display:flex; gap:6px; }
+  .pay-logos span{ font-size:9px; border:1px solid #E7E4E1; border-radius:4px; padding:3px 7px; color:var(--grafito-oscuro); }
+
+  /* ---- Confirmation ---- */
+  #view-confirm{ background:var(--blanco-nube); align-items:center; justify-content:center; text-align:center; padding:40px 30px; }
+  .confirm-check{ width:64px; height:64px; border-radius:50%; background:var(--rojo-guindo); color:#fff; display:flex; align-items:center; justify-content:center; font-size:30px; margin-bottom:20px; }
+  #view-confirm h3{ font-family:var(--sans); font-weight:900; text-transform:uppercase; letter-spacing:.01em; font-size:18px; margin-bottom:10px; }
+  #view-confirm p{ font-size:13.5px; color:var(--grafito-oscuro); line-height:1.7; max-width:260px; }
+
+  /* ---- Alerts tab ---- */
+  #view-alerts .app-header, #view-account .app-header{ background:var(--negro-carbono); }
+  .alert-list{ flex:1; overflow-y:auto; padding:16px 16px 100px; display:flex; flex-direction:column; gap:10px; }
+  .alert-row{ display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid #E7E4E1; border-radius:12px; padding:14px 16px; }
+  .alert-row .r{ font-size:13.5px; font-weight:700; }
+  .alert-row .s{ font-size:11px; color:var(--plata-aerodinamica); margin-top:2px; }
+  .toggle{ width:38px; height:22px; border-radius:20px; background:var(--rojo-guindo); position:relative; flex-shrink:0; margin-left:10px; cursor:pointer; }
+  .toggle::after{ content:""; position:absolute; top:2px; right:2px; width:18px; height:18px; border-radius:50%; background:#fff; }
+  .toggle.off{ background:#D9D4CF; }
+  .toggle.off::after{ right:auto; left:2px; }
+
+  /* ---- Account tab ---- */
+  .account-card{ margin:16px; background:#fff; border:1px solid #E7E4E1; border-radius:14px; padding:18px; display:flex; gap:12px; align-items:center; }
+  .avatar{ width:46px; height:46px; border-radius:50%; background:var(--negro-carbono); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--sans); font-weight:900; font-size:16px; }
+  .account-list{ margin:0 16px; display:flex; flex-direction:column; gap:1px; background:#E7E4E1; border-radius:12px; overflow:hidden; }
+  .account-item{ background:#fff; padding:15px 16px; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; color:var(--negro-carbono); }
+  .account-item[data-nav]{ cursor:pointer; }
+  .account-item .chev{ color:var(--plata-aerodinamica); }
+
+  /* ---- Cuenta: subpáginas (reservaciones, pagos, rutas, ayuda) ---- */
+  .account-sub-body{ padding:18px 16px 60px; display:flex; flex-direction:column; gap:12px; overflow-y:auto; }
+  .reservation-card{ display:flex; align-items:center; gap:0; background:#fff; border:1px solid #E7E4E1; border-radius:14px; overflow:hidden; }
+  .reservation-card img{ width:84px; align-self:stretch; object-fit:cover; flex-shrink:0; }
+  .reservation-card .rbody{ padding:12px 14px; flex:1; display:flex; flex-direction:column; gap:3px; }
+  .reservation-card .route{ font-family:var(--sans); font-weight:900; font-size:14px; }
+  .reservation-card .meta{ font-size:11px; color:var(--plata-aerodinamica); }
+  .reservation-card .meta.muted{ opacity:.7; }
+  .reservation-card .price{ font-family:var(--sans); font-weight:800; font-size:13.5px; color:var(--rojo-guindo); margin-top:2px; }
+  .reservation-status{ display:inline-block; font-size:9.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#2f8f4e; background:#E3F3E8; padding:3px 8px; border-radius:20px; align-self:flex-start; margin-top:4px; }
+  .saved-route-card{ cursor:pointer; }
+  .mini-remove-btn{ font-size:11.5px; font-weight:700; color:var(--rojo-guindo); background:none; border:none; cursor:pointer; flex-shrink:0; padding:0 14px; }
+
+  .empty-sub-state{ text-align:center; padding:50px 20px; }
+  .empty-sub-state .empty-icon{ font-size:30px; margin-bottom:10px; opacity:.6; }
+  .empty-sub-state p{ font-size:13px; color:var(--plata-aerodinamica); margin-bottom:18px; line-height:1.6; }
+
+  .payment-card{ background:#fff; border:1px solid #E7E4E1; border-radius:14px; padding:18px; display:flex; align-items:center; gap:14px; }
+  .payment-card .pc-icon{ width:42px; height:30px; border-radius:6px; background:var(--negro-carbono); color:#fff; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:800; letter-spacing:.03em; flex-shrink:0; }
+  .payment-card .pc-number{ font-family:var(--sans); font-weight:700; font-size:14px; letter-spacing:.04em; }
+  .payment-card .pc-meta{ font-size:11px; color:var(--plata-aerodinamica); margin-top:2px; }
+
+  .help-actions{ display:flex; flex-direction:column; gap:12px; margin-top:4px; }
+  .help-btn{ display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #E7E4E1; border-radius:14px; padding:16px 18px; text-decoration:none; color:var(--negro-carbono); }
+  .help-btn .hi{ width:38px; height:38px; border-radius:50%; background:var(--rojo-guindo); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .help-btn .hi svg{ width:18px; height:18px; }
+  .help-btn .ht{ font-family:var(--sans); font-weight:800; font-size:13.5px; }
+  .help-btn .hs{ font-size:11px; color:var(--plata-aerodinamica); margin-top:2px; }
+
+  /* ---- OTP ---- */
+  .afield input.otp-code{ text-align:center; font-size:26px; font-weight:800; letter-spacing:.35em; }
+
+  /* ---- Bottom tab bar ---- */
+  .tabbar{
+    position:absolute; left:0; right:0; bottom:0; z-index:30;
+    background:rgba(17,17,17,.97); backdrop-filter:blur(8px);
+    display:flex; justify-content:space-around; align-items:center;
+    padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .tab-btn{ background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--plata-aerodinamica); padding:4px 10px; }
+  .tab-btn svg{ width:21px; height:21px; }
+  .tab-btn span{ font-size:9.5px; font-weight:700; letter-spacing:.02em; }
+  .tab-btn.active{ color:#fff; }
+  .tab-btn.active svg{ color:var(--rojo-guindo-claro); }
+
+  /* ---- Push notification overlay ---- */
+  .push-toast{
+    position:absolute; top:8px; left:10px; right:10px; z-index:100;
+    background:rgba(28,28,30,.92); backdrop-filter:blur(10px);
+    border-radius:16px; padding:12px 14px; display:flex; gap:10px; align-items:flex-start;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+    transform:translateY(-140%); opacity:0;
+    transition:transform .45s cubic-bezier(.2,.9,.3,1.3), opacity .3s ease;
+    cursor:pointer;
+  }
+  .push-toast.show{ transform:translateY(0); opacity:1; }
+  .push-toast .icon{ width:30px; height:30px; border-radius:8px; background:var(--negro-carbono); flex-shrink:0; display:flex; align-items:center; justify-content:center; padding:6px; }
+  .push-toast .icon img{ width:100%; height:100%; object-fit:contain; }
+  .push-toast .txt{ flex:1; }
+  .push-toast .app{ font-size:10px; font-weight:700; color:var(--plata-aerodinamica); text-transform:uppercase; letter-spacing:.04em; display:flex; justify-content:space-between; }
+  .push-toast .app .brand{ font-family:var(--sans); font-size:11px; font-weight:800; color:#fff; text-transform:none; letter-spacing:0; }
+  .push-toast .app .brand span{ color:var(--rojo-guindo); }
+  .push-toast .title{ font-size:13px; font-weight:700; color:#fff; margin-top:3px; }
+  .push-toast .body{ font-size:12px; color:#D9D9D9; margin-top:2px; }
+
+  /* ---------------- CONTROLS BELOW PHONE ---------------- */
+  .controls{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; max-width:380px; }
+  .ctrl-btn{
+    background:var(--grafito-oscuro); color:#fff; border:1px solid rgba(255,255,255,.1); border-radius:30px;
+    padding:11px 18px; font-size:12.5px; font-weight:700; letter-spacing:.02em; display:inline-flex; align-items:center; gap:8px;
+  }
+  .ctrl-btn.primary{ background:var(--rojo-guindo); border-color:transparent; }
+  .ctrl-btn svg{ width:15px; height:15px; }
+  .fine{ font-size:11.5px; color:var(--plata-aerodinamica); text-align:center; max-width:360px; line-height:1.6; }
+
+  /* ================= TEMA OSCURO (toda la app, excepto Admin — Admin no se toca) ================= */
+  #view-home{ background:var(--negro-carbono); }
+  #view-home::before{ opacity:.08; filter:grayscale(1) invert(1); }
+  #view-home .app-header{ background:var(--grafito-oscuro); color:#fff; }
+  #view-home .app-header h2{ color:#fff; }
+  #view-home .app-header .sub{ color:var(--plata-aerodinamica); }
+  #view-home .home-hero h3{ color:#fff; }
+  #view-home .home-hero p{ color:var(--plata-aerodinamica); }
+  #view-home .section-label{ color:var(--plata-aerodinamica); }
+  #view-home .service-card{ background:#333333; border:1px solid rgba(154,23,28,.4); box-shadow:0 6px 18px rgba(0,0,0,.4); }
+  #view-home .service-icon{ box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 4px 10px rgba(97,11,15,.5); }
+  #view-home .service-title{ color:#fff; }
+  #view-home .service-sub{ color:var(--plata-aerodinamica); }
+  #view-home .info-card:not(.highlight){ background:var(--grafito-oscuro); border-color:rgba(255,255,255,.12); }
+  #view-home .info-card:not(.highlight) h4{ color:#fff; }
+  #view-home .home-cta{ background:var(--grafito-oscuro); border:1px solid rgba(255,255,255,.12); }
+  #view-home .tabbar{ border-top:1px solid rgba(255,255,255,.08); }
+
+  /* ---- Membresías / Términos ---- */
+  #view-membership{ background:var(--negro-carbono); }
+  #view-terms{ background:var(--negro-carbono); }
+  #view-membership .app-header, #view-terms .app-header{ background:var(--grafito-oscuro); color:#fff; }
+  #view-membership .app-header h2, #view-terms .app-header h2{ color:#fff; }
+  #view-membership .app-header .back-link, #view-terms .app-header .back-link{ color:var(--plata-aerodinamica); }
+  #view-membership .section-label, #view-terms .section-label{ color:var(--plata-aerodinamica); }
+  #view-membership .membership-info-card, #view-terms .membership-info-card{ background:#333333; border-color:rgba(255,255,255,.12); }
+  #view-membership .membership-info-card h4, #view-terms .membership-info-card h4{ color:#fff; }
+  #view-membership .membership-info-card p, #view-terms .membership-info-card p{ color:var(--plata-aerodinamica); }
+
+  /* ---- Vuelos (board) ---- */
+  #view-vuelos{ background:var(--negro-carbono); }
+  #view-vuelos .app-header{ background:var(--grafito-oscuro); color:#fff; }
+  #view-vuelos .app-header h2{ color:#fff; }
+  #view-vuelos .app-header .sub{ color:var(--plata-aerodinamica); }
+  #view-vuelos .section-label{ color:var(--plata-aerodinamica); }
+  #view-vuelos .section-label .link{ color:var(--rojo-guindo-claro); }
+  #view-vuelos .search-bar{ background:#333333; border-color:rgba(255,255,255,.12); }
+  #view-vuelos .search-bar svg{ color:var(--rojo-guindo-claro); }
+  #view-vuelos .search-bar select, #view-vuelos .search-bar input{ color:#fff; }
+  #view-vuelos .route-chip{ background:#333333; border-color:rgba(255,255,255,.12); }
+  #view-vuelos .route-chip .rc-r{ color:#fff; }
+  #view-vuelos .route-chip .rc-p{ color:var(--rojo-guindo-claro); }
+  #view-vuelos .fav-empty{ background:#333333; border-color:rgba(255,255,255,.2); color:var(--plata-aerodinamica); }
+  #view-vuelos .flight-row{ background:#333333; border-color:rgba(255,255,255,.12); }
+  #view-vuelos .flight-row .route{ color:#fff; }
+  #view-vuelos .flight-row .meta{ color:var(--plata-aerodinamica); }
+  #view-vuelos .flight-row .price{ color:#fff; font-weight:900; }
+  #view-vuelos .empty-sub{ color:var(--plata-aerodinamica); }
+
+  /* ---- Detalle de vuelo ---- */
+  #view-detail{ background:var(--negro-carbono); }
+  #view-detail .detail-body .route{ color:#fff; }
+  #view-detail .detail-modality{ background:var(--grafito-oscuro); color:#fff; }
+  #view-detail .detail-stat{ background:#333333; border-color:rgba(255,255,255,.12); }
+  #view-detail .detail-stat .v{ color:#fff; }
+  #view-detail .detail-stat .v.price-v{ color:var(--rojo-guindo-claro); }
+  #view-detail .detail-tax-note{ color:var(--plata-aerodinamica); }
+  #view-detail .detail-countdown{ color:var(--rojo-guindo-claro); }
+  #view-detail .detail-note{ background:#333333; border-color:rgba(255,255,255,.2); color:var(--plata-aerodinamica); }
+  #view-detail .sticky-bar{ background:var(--grafito-oscuro); border-top-color:rgba(255,255,255,.12); }
+  #view-detail .sticky-bar .price{ color:#fff; }
+
+  /* ---- Alertas ---- */
+  #view-alerts{ background:var(--negro-carbono); }
+  #view-alerts .app-header{ background:var(--grafito-oscuro); color:#fff; }
+  #view-alerts .app-header h2{ color:#fff; }
+  #view-alerts .app-header .sub{ color:var(--plata-aerodinamica); }
+  #view-alerts .alert-row{ background:#333333; border-color:rgba(255,255,255,.12); }
+  #view-alerts .alert-row .r{ color:#fff; }
+  #view-alerts .alert-row .s{ color:var(--plata-aerodinamica); }
+
+  /* ---- Cuenta ---- */
+  #view-account{ background:var(--negro-carbono); }
+  #view-account .app-header{ background:var(--grafito-oscuro); color:#fff; }
+  #view-account .app-header h2{ color:#fff; }
+  #view-account .app-header .sub{ color:var(--plata-aerodinamica); }
+  #view-account .account-card{ background:#333333; border-color:rgba(255,255,255,.12); }
+  #account-name{ color:#fff; }
+  #view-account .account-list{ background:rgba(255,255,255,.1); }
+  #view-account .account-item{ background:#333333; color:#fff; }
+  #view-account .account-item .chev{ color:var(--plata-aerodinamica); }
+  #view-account #logout-btn{ color:var(--rojo-guindo-claro) !important; }
+
+  /* ---- Confirmación ---- */
+  #view-confirm{ background:var(--negro-carbono); }
+  #view-confirm h3{ color:#fff; }
+  #view-confirm p{ color:var(--plata-aerodinamica); }
+
+  /* Admin: se queda exactamente como el cliente lo aprobó — no se toca */
+  #view-admin .app-header{ background:var(--negro-carbono); color:#fff; }
+
+  /* ---- OTP (verificación de teléfono) ---- */
+  #view-otp{
+    background:
+      radial-gradient(circle at 20% 10%, rgba(97,11,15,.4), transparent 45%),
+      radial-gradient(circle at 90% 90%, rgba(97,11,15,.2), transparent 45%),
+      var(--negro-carbono);
+    color:#fff; align-items:stretch; justify-content:flex-start;
+  }
+
+  /* ---- Mis reservaciones / Métodos de pago / Rutas guardadas / Ayuda (nuevas) ---- */
+  #view-reservaciones, #view-pagos, #view-rutas, #view-ayuda{ background:var(--negro-carbono); }
+  #view-reservaciones .app-header, #view-pagos .app-header, #view-rutas .app-header, #view-ayuda .app-header{ background:var(--grafito-oscuro); color:#fff; }
+  #view-reservaciones .app-header h2, #view-pagos .app-header h2, #view-rutas .app-header h2, #view-ayuda .app-header h2{ color:#fff; }
+  #view-reservaciones .app-header .back-link, #view-pagos .app-header .back-link, #view-rutas .app-header .back-link, #view-ayuda .app-header .back-link{ color:var(--plata-aerodinamica); }
+  #view-reservaciones .reservation-card, #view-rutas .reservation-card{ background:#333333; border-color:rgba(255,255,255,.12); }
+  #view-reservaciones .reservation-card .route, #view-rutas .reservation-card .route{ color:#fff; }
+  #view-reservaciones .reservation-card .price{ color:var(--rojo-guindo-claro); font-weight:900; }
+  #view-reservaciones .empty-sub-state p, #view-rutas .empty-sub-state p{ color:var(--plata-aerodinamica); }
+  #view-pagos .payment-card{ background:#333333; border-color:rgba(255,255,255,.12); }
+  #view-pagos .payment-card .pc-number{ color:#fff; }
+  #view-pagos .account-sub-body > p{ color:var(--plata-aerodinamica); }
+  #view-ayuda .account-sub-body > p{ color:var(--plata-aerodinamica); }
+  #view-ayuda .help-btn{ background:#333333; border-color:rgba(255,255,255,.12); color:#fff; }
+  #view-ayuda .help-btn .hs{ color:var(--plata-aerodinamica); }
+
+  /* Watermark: versión clara (invertida) para todas las pantallas ahora oscuras */
+  #view-membership::before, #view-terms::before, #view-vuelos::before, #view-detail::before,
+  #view-alerts::before, #view-account::before, #view-confirm::before, #view-otp::before,
+  #view-reservaciones::before, #view-pagos::before, #view-rutas::before, #view-ayuda::before{ opacity:.08; filter:grayscale(1) invert(1); }
+</style>
+</head>
+<body>
+
+<div class="screen" id="screen">
+        <div class="push-toast" id="push-toast">
+      <div class="icon"><img src="assets/logo-mark.png" alt="VisionAir"></div>
+      <div class="txt">
+        <div class="app"><span class="brand">Vision<span>Air</span></span><span>ahora</span></div>
+        <div class="title" id="push-title">Nuevo empty leg disponible</div>
+        <div class="body" id="push-body">CDMX → Los Cabos · $52,300 MXN</div>
+      </div>
+    </div>
+
+    <div class="push-toast" id="email-toast">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+      <div class="txt">
+        <div class="app"><span>Correo</span><span>ahora</span></div>
+        <div class="title">Confirma tu cuenta</div>
+        <div class="body" id="email-toast-body">Te enviamos un correo de confirmación a tu@correo.com</div>
+      </div>
+    </div>
+
+    <div class="push-toast" id="sms-toast">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l2.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div>
+      <div class="txt">
+        <div class="app"><span>SMS</span><span>ahora</span></div>
+        <div class="title">Código de verificación</div>
+        <div class="body" id="sms-toast-body">Tu código es 0000 (demo)</div>
+      </div>
+    </div>
+
+    <!-- AUTH (login / registro) -->
+    <div class="view active" id="view-auth">
+      <div class="auth-scroll">
+        <div class="auth-brand">
+          <div class="icon-tile">
+            <img src="assets/logo-mark.png" alt="VisionAir Aviation Group">
+          </div>
+          <div class="word">VISION<span>AIR</span></div>
+          <div class="tag">EMPTY LEGS · VUELOS PRIVADOS</div>
+        </div>
+
+        <div class="auth-toggle">
+          <button type="button" class="active" data-mode="login">Iniciar sesión</button>
+          <button type="button" data-mode="register">Crear cuenta</button>
+        </div>
+
+        <form class="auth-form" id="auth-form" novalidate>
+          <div class="afield" id="field-name" style="display:none;">
+            <label>Nombre completo</label>
+            <input type="text" id="auth-name" placeholder="Arturo Pérez" autocomplete="name">
+            <div class="err-msg">Ingresa tu nombre.</div>
+          </div>
+          <div class="afield" id="field-email">
+            <label>Correo</label>
+            <input type="email" id="auth-email" placeholder="tu@correo.com" autocomplete="email">
+            <div class="err-msg">Ingresa un correo válido.</div>
+          </div>
+          <div class="afield" id="field-phone" style="display:none;">
+            <label>Teléfono</label>
+            <input type="tel" id="auth-phone" placeholder="55 1234 5678" autocomplete="tel">
+            <div class="err-msg">Ingresa un teléfono válido (10 dígitos).</div>
+          </div>
+          <div class="afield" id="field-password">
+            <label>Contraseña</label>
+            <input type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password">
+            <div class="err-msg">Mínimo 6 caracteres.</div>
+          </div>
+          <div class="auth-sub" id="forgot-link">¿Olvidaste tu contraseña?</div>
+          <button type="submit" class="cta auth-submit" id="auth-submit">Iniciar sesión</button>
+        </form>
+
+        <p class="auth-note" id="auth-note">Prototipo — cualquier correo con formato válido y contraseña de 6+ caracteres entra.</p>
+
+        <div class="auth-switch" id="auth-switch">¿No tienes cuenta? <a id="switch-to-register">Únete ahora</a></div>
+      </div>
+    </div>
+
+    <!-- OTP: verificación de teléfono -->
+    <div class="view" id="view-otp">
+      <div class="auth-scroll">
+        <div class="auth-brand">
+          <div class="icon-tile">
+            <img src="assets/logo-mark.png" alt="VisionAir Aviation Group">
+          </div>
+          <div class="word">VISION<span>AIR</span></div>
+          <div class="tag">VERIFICACIÓN DE TELÉFONO</div>
+        </div>
+
+        <div class="afield" id="field-otp">
+          <label>Código de verificación</label>
+          <input type="text" inputmode="numeric" maxlength="4" id="otp-code" class="otp-code" placeholder="0000">
+          <div class="err-msg">Código incorrecto. Revisa el SMS que te enviamos.</div>
+        </div>
+        <p class="auth-sub" id="otp-phone-sub" style="text-align:left; margin-top:-4px;">Enviamos un código a tu teléfono.</p>
+
+        <button type="button" class="cta auth-submit" id="otp-submit" style="margin-top:10px;">Verificar</button>
+
+        <p class="auth-note">Prototipo — el código se muestra en la notificación simulada arriba.</p>
+
+        <div class="auth-switch"><a id="otp-back">Volver</a></div>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="view" id="view-home">
+      <div class="app-header">
+        <div class="greet-row">
+          <img class="header-logo home" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+          <h2 id="home-greeting">Hola</h2>
+        </div>
+        <div class="sub">Accede a rutas exclusivas de aviación privada</div>
+      </div>
+      <div class="home-scroll">
+        <div class="home-hero">
+          <h3>Descubre una nueva forma de volar</h3>
+          <p>VisionAir te da acceso a oportunidades de aviación privada en México, con la exclusividad y la atención que mereces.</p>
+        </div>
+
+        <div class="section-label">Explora nuestros servicios</div>
+        <div class="service-grid">
+          <div class="service-card" data-nav="vuelos">
+            <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div>
+            <div class="service-title">Empty Legs</div>
+            <div class="service-sub">Rutas disponibles a precio exclusivo</div>
+          </div>
+          <div class="service-card soon">
+            <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.3.5-.1 1.1.4 1.4L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.5.9.7 1.4.4l.5-.3c.4-.2.6-.6.5-1.1z"/></svg></div>
+            <div class="service-title">Vuelos privados</div>
+            <div class="service-sub">Ruta personalizada · Muy pronto</div>
+          </div>
+        </div>
+
+        <div class="info-card highlight" data-nav="membership">
+          <div>
+            <h4>Membresías y beneficios</h4>
+            <p>Acceso de cortesía por lanzamiento. Descubre beneficios exclusivos.</p>
+          </div>
+          <span class="chev">›</span>
+        </div>
+
+        <div class="home-cta">
+          <div class="home-cta-count" id="home-cta-count">— Empty Legs disponibles</div>
+          <button type="button" class="cta block" data-nav="vuelos">Explorar rutas</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBRESÍAS Y BENEFICIOS -->
+    <div class="view" id="view-membership">
+      <div class="app-header">
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <button type="button" class="back-link" data-nav="home"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+        <h2>Membresías y beneficios</h2>
+      </div>
+      <div class="membership-body">
+        <div class="membership-info-card">
+          <h4>VisionAir Select · Próximamente</h4>
+          <p>Una membresía diseñada para transformar tu experiencia en la aviación privada, con acceso preferencial y privilegios exclusivos.</p>
+          <p style="margin-top:12px;">Durante nuestra etapa de lanzamiento, disfruta de la plataforma <strong>sin costo</strong> de membresía, descubre nuevos destinos, personaliza tus alertas y reserva tu próximo vuelo.</p>
+          <p class="membership-closing">La exclusividad comienza aquí.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBRESÍA Y TÉRMINOS -->
+    <div class="view" id="view-terms">
+      <div class="app-header">
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+        <h2>Membresía y términos</h2>
+      </div>
+      <div class="membership-body">
+        <div class="section-label">Información de membresía</div>
+        <div class="membership-info-card">
+          <h4>Acceso actual</h4>
+          <p>Hoy tu cuenta está en acceso de cortesía por lanzamiento: notificaciones y reservaciones de Empty Legs sin costo mientras VisionAir valida la demanda junto con sus operadores.</p>
+        </div>
+        <div class="membership-info-card">
+          <h4>Membresía VisionAir — próximamente</h4>
+          <p>[PENDIENTE DE CLIENTE] Qué incluye cada nivel de membresía y sus beneficios exclusivos.</p>
+          <p style="margin-top:10px;">[PENDIENTE DE CLIENTE] Costo de la membresía (mensual o anual) y forma de cobro.</p>
+          <p style="margin-top:10px;">[PENDIENTE DE CLIENTE] Política de cancelación y renovación.</p>
+        </div>
+
+        <div class="section-label" style="margin-top:8px;">Términos y condiciones</div>
+        <div class="membership-info-card">
+          <p>[PENDIENTE DE CLIENTE] Texto legal de términos y condiciones de uso de la plataforma VisionAir: alcance del servicio, responsabilidades del operador y del pasajero, políticas de cambios y cancelaciones de vuelos, tratamiento de datos personales y condiciones de pago.</p>
+          <p style="margin-top:10px;">Este contenido se puede editar desde el panel de Admin o desde un archivo de contenido independiente antes de publicar la versión final.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- VUELOS (board, estilo SkyAccess) -->
+    <div class="view" id="view-vuelos">
+      <div class="app-header">
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <h2>Empty Legs disponibles</h2>
+        <div class="sub">Rutas exclusivas · Reserva la aeronave completa</div>
+      </div>
+      <div class="home-scroll">
+        <div class="search-bar">
+          <div class="srow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+            <select id="search-origin">
+              <option value="Cualquiera">Origen: Cualquiera</option>
+              <option value="CDMX">Ciudad de México</option>
+              <option value="Monterrey">Monterrey</option>
+              <option value="Los Cabos">Los Cabos</option>
+              <option value="Houston">Houston</option>
+            </select>
+          </div>
+          <div class="srow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h14m0 0l-5-5m5 5l-5 5"/></svg>
+            <select id="search-destino">
+              <option value="Cualquiera">Destino: Cualquiera</option>
+              <option value="Cancún">Cancún</option>
+              <option value="Los Cabos">Los Cabos</option>
+              <option value="Houston">Houston</option>
+              <option value="Puerto Vallarta">Puerto Vallarta</option>
+              <option value="Monterrey">Monterrey</option>
+              <option value="CDMX">Ciudad de México</option>
+            </select>
+          </div>
+        </div>
+        <button class="cta search-submit-btn" id="search-submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+          Buscar vuelos
+        </button>
+
+        <div class="section-label" style="margin-top:14px;" id="popular-label">Mis rutas favoritas</div>
+        <div class="chip-scroll" id="route-chips"></div>
+
+        <div class="section-label" style="margin-top:6px;">
+          <span id="results-label">Todos los vuelos</span>
+          <span class="link" id="clear-search" style="display:none;">Quitar filtro ✕</span>
+        </div>
+        <div id="flight-list-vuelos"></div>
+
+        <div class="empty-state" id="empty-state" style="display:none;">
+          <div class="empty-icon">✈</div>
+          <p class="empty-sub" id="empty-sub">Por ahora no hay empty legs activos.</p>
+          <button class="cta block" id="create-alert-btn">Crear alerta para esta ruta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAIL -->
+    <div class="view" id="view-detail">
+      <div class="detail-photo">
+        <button class="back-btn" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="detail-brand-badge"><img src="assets/logo-mark.png" alt="VisionAir"></div>
+        <img id="detail-img" src="" alt="">
+      </div>
+      <div class="detail-body">
+        <div class="route" id="detail-route">—</div>
+        <div class="detail-chip" id="detail-chip">—</div>
+        <span class="detail-modality">Aeronave completa</span>
+        <div class="detail-countdown" id="detail-countdown" data-departure="">—</div>
+
+        <div class="detail-section-label">Información del vuelo</div>
+        <div class="detail-grid">
+          <div class="detail-stat"><div class="k">Aeropuerto de salida</div><div class="v" id="detail-origin-airport">—</div></div>
+          <div class="detail-stat"><div class="k">Aeropuerto de llegada</div><div class="v" id="detail-dest-airport">—</div></div>
+          <div class="detail-stat"><div class="k">Fecha de salida</div><div class="v" id="detail-date">—</div></div>
+          <div class="detail-stat"><div class="k">Hora estimada</div><div class="v" id="detail-time">—</div></div>
+          <div class="detail-stat"><div class="k">Aeronave</div><div class="v" id="detail-aircraft">—</div></div>
+          <div class="detail-stat"><div class="k">Categoría</div><div class="v" id="detail-tag">—</div></div>
+          <div class="detail-stat"><div class="k">Capacidad</div><div class="v" id="detail-pax">—</div></div>
+        </div>
+
+        <div class="detail-section-label">Detalles de reservación</div>
+        <div class="detail-grid">
+          <div class="detail-stat"><div class="k">Estatus</div><div class="v" id="detail-availability">—</div></div>
+          <div class="detail-stat"><div class="k">Precio total</div><div class="v price-v" id="detail-price">—</div></div>
+        </div>
+        <div class="detail-tax-note">Incluye impuestos y cargos aplicables.</div>
+
+        <div class="detail-section-label">Atención personalizada</div>
+        <div class="detail-note">Tu reservación corresponde a la aeronave completa. Una vez confirmada, un asesor de VisionAir se pondrá en contacto contigo para coordinar los detalles finales de tu vuelo.</div>
+      </div>
+      <div class="sticky-bar">
+        <div class="price"><span>Aeronave completa</span><strong id="detail-sticky-price">—</strong></div>
+        <button class="cta" data-nav="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m0 0l-5-5m5 5l-5 5"/></svg>Reservar</button>
+      </div>
+    </div>
+
+    <!-- PAY -->
+    <div class="view" id="view-pay">
+      <div class="sheet">
+        <div class="sheet-drag-zone" id="pay-drag-zone"><div class="handle"></div></div>
+        <img src="assets/logo-full-color.png" alt="VisionAir Aviation Group" style="width:84px; margin:0 auto 10px; display:block;">
+        <div class="sheet-head">
+          <div><div class="route" id="pay-route">—</div><div class="meta" id="pay-meta">—</div></div>
+          <div class="total"><span>Total</span><strong id="pay-price">—</strong></div>
+        </div>
+        <div class="pay-divider">Pago</div>
+        <div class="pay-logos"><span>Stripe</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span></div>
+        <div class="frow"><div class="ffield"><label>Nombre en la tarjeta</label><input type="text" placeholder="Arturo Pérez"></div></div>
+        <div class="frow"><div class="ffield"><label>Número de tarjeta</label><input type="text" placeholder="0000 0000 0000 0000"></div></div>
+        <div class="frow three">
+          <div class="ffield"><label>Vencimiento</label><input type="text" placeholder="MM/AA"></div>
+          <div class="ffield"><label>CVV</label><input type="text" placeholder="123"></div>
+          <div class="ffield"><label>C.P.</label><input type="text" placeholder="00000"></div>
+        </div>
+        <button class="cta block" id="pay-submit" style="margin-top:6px;">Pagar y Reservar</button>
+        <p style="font-size:10.5px; color:var(--plata-aerodinamica); text-align:center;">Prototipo — usamos Stripe como ejemplo mientras VisionAir confirma su procesador de pago definitivo.</p>
+      </div>
+    </div>
+
+    <!-- CONFIRM -->
+    <div class="view" id="view-confirm">
+      <img src="assets/logo-full-color.png" alt="VisionAir Aviation Group" style="width:96px; margin-bottom:22px;">
+      <div class="confirm-check">✓</div>
+      <h3>¡Tu vuelo está confirmado!</h3>
+      <p>Tu próxima experiencia comienza aquí. Un asesor de VisionAir se pondrá en contacto contigo para coordinar los últimos detalles de tu vuelo.</p>
+      <button class="cta" data-nav="home" style="margin-top:24px;">Volver al inicio</button>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="view" id="view-alerts">
+      <div class="app-header">
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <h2>Tus alertas</h2>
+        <div class="sub">Notificaciones al instante de tus rutas favoritas</div>
+      </div>
+      <div class="alert-list" id="alert-list">
+        <div class="alert-row"><div><div class="r">CDMX → Cancún</div><div class="s">Activada</div></div><div class="toggle"></div></div>
+        <div class="alert-row"><div><div class="r">CDMX → Los Cabos</div><div class="s">Activada</div></div><div class="toggle"></div></div>
+        <div class="alert-row"><div><div class="r">Monterrey → Houston</div><div class="s">Activada</div></div><div class="toggle"></div></div>
+        <div class="alert-row"><div><div class="r">Cualquier ruta nueva</div><div class="s">Recibe notificaciones de todas las rutas disponibles</div></div><div class="toggle"></div></div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT -->
+    <div class="view" id="view-account">
+      <div class="app-header">
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <h2>Cuenta</h2>
+        <div class="sub" id="account-name-sub">—</div>
+      </div>
+      <div class="account-card">
+        <div class="avatar" id="account-avatar">—</div>
+        <div><div style="font-weight:700; font-size:14px;" id="account-name">—</div><div style="font-size:12px; color:var(--plata-aerodinamica);" id="account-email">—</div></div>
+      </div>
+      <div class="account-list">
+        <div class="account-item" data-nav="reservaciones">Mis reservaciones<span class="chev">›</span></div>
+        <div class="account-item" data-nav="pagos">Métodos de pago<span class="chev">›</span></div>
+        <div class="account-item" data-nav="rutas">Rutas guardadas<span class="chev">›</span></div>
+        <div class="account-item" data-nav="ayuda">Ayuda<span class="chev">›</span></div>
+        <div class="account-item" data-nav="terms">Membresía y términos<span class="chev">›</span></div>
+        <div class="account-item" id="logout-btn" style="color:var(--rojo-guindo); font-weight:700;">Cerrar sesión</div>
+      </div>
+    </div>
+
+    <!-- MIS RESERVACIONES -->
+    <div class="view" id="view-reservaciones">
+      <div class="app-header">
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+        <h2>Mis reservaciones</h2>
+      </div>
+      <div class="account-sub-body" id="reservaciones-body"></div>
+    </div>
+
+    <!-- MÉTODOS DE PAGO -->
+    <div class="view" id="view-pagos">
+      <div class="app-header">
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+        <h2>Métodos de pago</h2>
+      </div>
+      <div class="account-sub-body" id="pagos-body"></div>
+    </div>
+
+    <!-- RUTAS GUARDADAS -->
+    <div class="view" id="view-rutas">
+      <div class="app-header">
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+        <h2>Rutas guardadas</h2>
+      </div>
+      <div class="account-sub-body" id="rutas-body"></div>
+    </div>
+
+    <!-- AYUDA -->
+    <div class="view" id="view-ayuda">
+      <div class="app-header">
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+        <h2>Ayuda</h2>
+      </div>
+      <div class="account-sub-body">
+        <p style="font-size:12.5px; line-height:1.6;">¿Necesitas ayuda con tu reservación o tu cuenta? Contáctanos directamente.</p>
+        <div class="help-actions">
+          <a class="help-btn" href="tel:+5200000000">
+            <div class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+            <div><div class="ht">Llamar a VisionAir</div><div class="hs">[PENDIENTE DE CLIENTE] +52 00 0000 0000</div></div>
+          </a>
+          <a class="help-btn" href="https://wa.me/5200000000" target="_blank" rel="noopener">
+            <div class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l2.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div>
+            <div><div class="ht">Enviar WhatsApp</div><div class="hs">[PENDIENTE DE CLIENTE] número de la empresa</div></div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="view" id="view-admin">
+      <div class="app-header">
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <h2>Panel de administración</h2>
+        <div class="sub">Publica un empty leg nuevo</div>
+      </div>
+      <div class="home-scroll">
+        <div class="section-label">Publicar un vuelo nuevo</div>
+        <p style="font-size:11.5px; color:var(--plata-aerodinamica); margin:-2px 2px 14px; line-height:1.5;">Los vuelos desaparecen solos de la app en cuanto pasa su fecha de salida, o en cuanto un cliente los reserva.</p>
+        <form id="admin-form">
+          <div class="section-label">Ruta</div>
+          <div class="frow two" style="margin-bottom:10px;">
+            <div class="ffield"><label>Origen</label>
+              <select id="admin-origen" required>
+                <option value="">Elige una</option>
+                <option>CDMX</option><option>Monterrey</option><option>Los Cabos</option>
+                <option>Houston</option><option>Cancún</option><option>Puerto Vallarta</option>
+              </select>
+            </div>
+            <div class="ffield"><label>Destino</label>
+              <select id="admin-destino" required>
+                <option value="">Elige una</option>
+                <option>CDMX</option><option>Monterrey</option><option>Los Cabos</option>
+                <option>Houston</option><option>Cancún</option><option>Puerto Vallarta</option>
+              </select>
+            </div>
+          </div>
+          <div class="ffield" style="margin-bottom:10px;"><label>Aeropuerto de salida</label><input id="admin-aerop-salida" placeholder="Aeropuerto Internacional de Toluca (TLC)" required></div>
+          <div class="ffield" style="margin-bottom:10px;"><label>Aeropuerto de llegada</label><input id="admin-aerop-llegada" placeholder="Aeropuerto Internacional de Cancún (CUN)" required></div>
+
+          <div class="section-label" style="margin-top:14px;">Fecha y hora</div>
+          <div class="frow two" style="margin-bottom:10px;">
+            <div class="ffield"><label>Fecha de salida</label><input id="admin-fecha" type="date" required></div>
+            <div class="ffield"><label>Hora estimada</label><input id="admin-hora" type="time" required></div>
+          </div>
+
+          <div class="section-label" style="margin-top:14px;">Aeronave</div>
+          <div class="ffield" style="margin-bottom:10px;"><label>Aeronave</label><input id="admin-aeronave" placeholder="Cessna Citation XLS" required></div>
+          <div class="frow two" style="margin-bottom:10px;">
+            <div class="ffield"><label>Categoría</label>
+              <select id="admin-categoria" required>
+                <option value="">Elige una</option>
+                <option>Light Jet</option><option>Midsize Jet</option><option>Super Midsize</option><option>Heavy Jet</option>
+              </select>
+            </div>
+            <div class="ffield"><label>Capacidad</label><input id="admin-capacidad" type="number" min="1" max="20" placeholder="8" required></div>
+          </div>
+          <div class="ffield" style="margin-bottom:10px;"><label>Precio total (MXN)</label><input id="admin-precio" type="number" min="0" step="100" placeholder="38900" required></div>
+
+          <div class="section-label" style="margin-top:14px;">Opcional</div>
+          <div class="ffield" style="margin-bottom:10px;"><label>Foto</label><input id="admin-foto" type="file" accept="image/*"></div>
+          <div class="ffield"><label>Notas</label><input id="admin-notas" placeholder="Detalles adicionales"></div>
+
+          <button type="submit" class="cta block" id="admin-submit" style="margin-top:16px;">Publicar vuelo</button>
+          <p id="admin-status" style="font-size:11.5px; text-align:center; margin-top:10px; min-height:14px;"></p>
+        </form>
+
+        <div class="section-label" style="margin-top:24px;">Vuelos publicados</div>
+        <p style="font-size:11.5px; color:var(--plata-aerodinamica); margin:-2px 2px 10px; line-height:1.5;">Apaga un vuelo para quitarlo de la app sin borrarlo — por ejemplo, si el operador lo cancela. Un vuelo que ya venció desaparece solo de esta lista.</p>
+        <div id="admin-flight-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+
+    <div class="tabbar" id="tabbar">
+      <button class="tab-btn active" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg><span>Inicio</span></button>
+      <button class="tab-btn" data-tab="vuelos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.3.5-.1 1.1.4 1.4L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.5.9.7 1.4.4l.5-.3c.4-.2.6-.6.5-1.1z"/></svg><span>Vuelos</span></button>
+      <button class="tab-btn" data-tab="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg><span>Alertas</span></button>
+      <button class="tab-btn" data-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Cuenta</span></button>
+      <button class="tab-btn" data-tab="admin" id="admin-tab-btn" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>Admin</span></button>
+    </div>
+</div>
+
+<script>
+  // Auth screen: login / registro
+  let authMode = 'login';
+  const authToggleBtns = document.querySelectorAll('.auth-toggle button');
+  const fieldName = document.getElementById('field-name');
+  const fieldPhone = document.getElementById('field-phone');
+  const authSubmit = document.getElementById('auth-submit');
+  const authNote = document.getElementById('auth-note');
+  const authSwitch = document.getElementById('auth-switch');
+  const forgotLink = document.getElementById('forgot-link');
+
+  function setAuthMode(mode){
+    authMode = mode;
+    authToggleBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    const isRegister = mode === 'register';
+    fieldName.style.display = isRegister ? 'block' : 'none';
+    fieldPhone.style.display = isRegister ? 'block' : 'none';
+    forgotLink.style.display = isRegister ? 'none' : 'block';
+    authSubmit.textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesión';
+    authNote.innerHTML = isRegister
+      ? '<strong>Acceso exclusivo a oportunidades de vuelo.</strong> Regístrate sin costo y recibe notificaciones sobre nuevos vuelos Empty Legs disponibles. Acceso de cortesía por lanzamiento — próximamente, VisionAir incorporará un programa de membresías con beneficios exclusivos.'
+      : 'Prototipo — cualquier correo con formato válido y contraseña de 6+ caracteres entra.';
+    authSwitch.innerHTML = isRegister
+      ? '¿Ya tienes cuenta? <a id="switch-link">Inicia sesión</a>'
+      : '¿No tienes cuenta? <a id="switch-link">Únete ahora</a>';
+    clearAuthErrors();
+    bindAuthSwitchLink();
+  }
+
+  function bindAuthSwitchLink(){
+    const link = authSwitch.querySelector('a');
+    if (link) link.addEventListener('click', () => setAuthMode(authMode === 'register' ? 'login' : 'register'));
+  }
+
+  authToggleBtns.forEach(btn => btn.addEventListener('click', () => setAuthMode(btn.dataset.mode)));
+  bindAuthSwitchLink();
+
+  function clearAuthErrors(){
+    document.querySelectorAll('#auth-form .afield').forEach(f => {
+      f.classList.remove('has-error');
+      f.querySelector('input').classList.remove('error');
+    });
+  }
+
+  function showFieldError(fieldEl){
+    fieldEl.classList.add('has-error');
+    fieldEl.querySelector('input').classList.add('error');
+  }
+
+  let currentUser = { name: '', email: '', phone: '' };
+  const registeredUsers = {}; // email -> {name, phone}, solo para esta sesión del prototipo
+  let pendingRegistration = null; // {name, email, phone} mientras se verifica el código
+  let pendingOtp = '';
+
+  function nameFromEmail(email){
+    const local = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
+    return local.split(' ').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ') || 'Viajero';
+  }
+
+  function firstName(fullName){
+    return (fullName || '').trim().split(/\s+/)[0] || 'Viajero';
+  }
+
+  function applyUserToUI(){
+    document.getElementById('home-greeting').textContent = 'Hola, ' + firstName(currentUser.name);
+    document.getElementById('account-name').textContent = currentUser.name;
+    document.getElementById('account-email').textContent = currentUser.email;
+    document.getElementById('account-name-sub').textContent = currentUser.name;
+    document.getElementById('account-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  }
+
+  const emailToast = document.getElementById('email-toast');
+  function showEmailToast(email){
+    document.getElementById('email-toast-body').textContent = 'Te enviamos un correo de confirmación a ' + email;
+    emailToast.classList.add('show');
+    clearTimeout(window.__emailToastTimer);
+    window.__emailToastTimer = setTimeout(() => emailToast.classList.remove('show'), 4600);
+  }
+
+  const smsToast = document.getElementById('sms-toast');
+  function showSmsToast(code, phone){
+    document.getElementById('sms-toast-body').textContent = 'Tu código VisionAir es ' + code + ' (demo) — enviado a ' + phone;
+    smsToast.classList.add('show');
+    clearTimeout(window.__smsToastTimer);
+    window.__smsToastTimer = setTimeout(() => smsToast.classList.remove('show'), 6000);
+  }
+
+  function startPhoneVerification(phone){
+    pendingOtp = String(Math.floor(1000 + Math.random() * 9000));
+    document.getElementById('otp-phone-sub').textContent = 'Enviamos un código a ' + phone + '.';
+    document.getElementById('otp-code').value = '';
+    const fieldOtp = document.getElementById('field-otp');
+    fieldOtp.classList.remove('has-error');
+    fieldOtp.querySelector('input').classList.remove('error');
+    showView('otp');
+    showSmsToast(pendingOtp, phone);
+  }
+
+  document.getElementById('auth-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearAuthErrors();
+    let ok = true;
+    const nameVal = document.getElementById('auth-name').value.trim();
+    if (authMode === 'register' && nameVal.length < 2) {
+      showFieldError(fieldName); ok = false;
+    }
+    const email = document.getElementById('auth-email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showFieldError(document.getElementById('field-email')); ok = false;
+    }
+    const phoneVal = document.getElementById('auth-phone').value.trim();
+    if (authMode === 'register' && phoneVal.replace(/\D/g, '').length < 10) {
+      showFieldError(fieldPhone); ok = false;
+    }
+    const pass = document.getElementById('auth-password').value;
+    if (pass.length < 6) {
+      showFieldError(document.getElementById('field-password')); ok = false;
+    }
+    if (!ok) return;
+
+    if (authMode === 'register') {
+      pendingRegistration = { name: nameVal, email, phone: phoneVal };
+      startPhoneVerification(phoneVal);
+    } else {
+      currentUser.email = email;
+      const existing = registeredUsers[email.toLowerCase()];
+      currentUser.name = existing ? existing.name : nameFromEmail(email);
+      currentUser.phone = existing ? existing.phone : '';
+      applyUserToUI();
+      showView('home');
+    }
+  });
+
+  document.getElementById('otp-submit').addEventListener('click', () => {
+    const entered = document.getElementById('otp-code').value.trim();
+    const fieldOtp = document.getElementById('field-otp');
+    fieldOtp.classList.remove('has-error');
+    fieldOtp.querySelector('input').classList.remove('error');
+    if (!pendingRegistration || entered !== pendingOtp) {
+      fieldOtp.classList.add('has-error');
+      fieldOtp.querySelector('input').classList.add('error');
+      return;
+    }
+    const reg = pendingRegistration;
+    currentUser.email = reg.email;
+    currentUser.name = reg.name;
+    currentUser.phone = reg.phone;
+    registeredUsers[reg.email.toLowerCase()] = { name: reg.name, phone: reg.phone };
+    pendingRegistration = null;
+    applyUserToUI();
+    showView('home');
+    showEmailToast(reg.email);
+  });
+
+  document.getElementById('otp-back').addEventListener('click', () => {
+    pendingRegistration = null;
+    showView('auth');
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    document.getElementById('auth-form').reset();
+    clearAuthErrors();
+    setAuthMode('login');
+    showView('auth');
+  });
+
+  const TIER_META = {
+    'Última oportunidad':{cls:'t-ultima'},
+    'Reserva anticipada':{cls:'t-anticipada'},
+  };
+  function tierForFlight(departureIso){
+    const diasRestantes = Math.ceil((new Date(departureIso).getTime() - Date.now()) / 86400000);
+    return diasRestantes <= 3 ? 'Última oportunidad' : 'Reserva anticipada';
+  }
+  function isLiveFlight(f){
+    return f.activo !== false && new Date(f.departureIso).getTime() > Date.now();
+  }
+
+  const FALLBACK_IMG = {
+    'Cancún':'assets/route-cancun.jpg',
+    'Los Cabos':'assets/route-loscabos.jpg',
+    'Monterrey':'assets/route-monterrey.jpg',
+    'CDMX':'assets/route-cdmx.jpg',
+    'Houston':'assets/route-houston.jpg',
+    'Puerto Vallarta':'assets/route-puertovallarta.jpg',
+  };
+
+  const DEMO_FLIGHTS = [
+    {id:'demo1', from:'CDMX', to:'Cancún', date:'En 2 días', fullDate:'30 nov 2026', time:'14:30 hrs', departureIso:'2026-11-30T14:30:00', originAirport:'Aeropuerto Internacional de Toluca (TLC)', destAirport:'Aeropuerto Internacional de Cancún (CUN)', aircraft:'Cessna Citation XLS', tag:'Midsize Jet', pax:'8 pasajeros', price:'$38,900 MXN', img:'assets/route-cancun.jpg', taken:false, activo:true},
+    {id:'demo2', from:'CDMX', to:'Los Cabos', date:'En 5 días', fullDate:'3 dic 2026', time:'09:15 hrs', departureIso:'2026-12-03T09:15:00', originAirport:'Aeropuerto Internacional de Toluca (TLC)', destAirport:'Aeropuerto Internacional de Los Cabos (SJD)', aircraft:'Learjet 45', tag:'Light Jet', pax:'7 pasajeros', price:'$52,300 MXN', img:'assets/route-loscabos.jpg', taken:false, activo:true},
+    {id:'demo3', from:'Monterrey', to:'Houston', date:'En 10 días', fullDate:'8 dic 2026', time:'11:00 hrs', departureIso:'2026-12-08T11:00:00', originAirport:'Aeropuerto Internacional Mariano Escobedo (MTY)', destAirport:'Houston Hobby (HOU)', aircraft:'Bombardier Challenger 605', tag:'Heavy Jet', pax:'10 pasajeros', price:'$98,000 MXN', img:'assets/route-houston.jpg', taken:false, activo:true},
+    {id:'demo4', from:'Los Cabos', to:'CDMX', date:'En 22 días', fullDate:'20 dic 2026', time:'16:20 hrs', departureIso:'2026-12-20T16:20:00', originAirport:'Aeropuerto Internacional de Los Cabos (SJD)', destAirport:'Aeropuerto Internacional de Toluca (TLC)', aircraft:'Hawker 900XP', tag:'Midsize Jet', pax:'8 pasajeros', price:'$134,700 MXN', img:'assets/route-cdmx.jpg', taken:false, activo:true},
+    {id:'demo5', from:'CDMX', to:'Puerto Vallarta', date:'Mañana', fullDate:'29 nov 2026', time:'08:30 hrs', departureIso:'2026-11-29T08:30:00', originAirport:'Aeropuerto Internacional de Toluca (TLC)', destAirport:'Aeropuerto Internacional Lic. Gustavo Díaz Ordaz (PVR)', aircraft:'Citation CJ3', tag:'Light Jet', pax:'6 pasajeros', price:'$29,900 MXN', img:'assets/route-puertovallarta.jpg', taken:false, activo:true},
+    {id:'demo6', from:'Houston', to:'Monterrey', date:'En 3 días', fullDate:'1 dic 2026', time:'13:45 hrs', departureIso:'2026-12-01T13:45:00', originAirport:'Houston Hobby (HOU)', destAirport:'Aeropuerto Internacional Mariano Escobedo (MTY)', aircraft:'Citation X', tag:'Super Midsize', pax:'8 pasajeros', price:'$61,200 MXN', img:'assets/route-monterrey.jpg', taken:false, activo:true},
+  ];
+
+  let FLIGHTS = [];
+  let locallyTaken = new Set();
+  let db = null, userCap = null, assetsCap = null, canAdmin = false;
+
+  function formatDateEs(iso){
+    const [y, m, d] = iso.split('-').map(Number);
+    const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    return d + ' ' + meses[m-1] + ' ' + y;
+  }
+  function relativeDateLabel(iso){
+    const today = new Date(); today.setHours(0,0,0,0);
+    const target = new Date(iso + 'T00:00:00');
+    const diffDays = Math.round((target - today) / 86400000);
+    if (diffDays === 0) return 'Hoy';
+    if (diffDays === 1) return 'Mañana';
+    if (diffDays > 1) return 'En ' + diffDays + ' días';
+    return formatDateEs(iso);
+  }
+  function mapDocToFlight(id, data){
+    const horaSalida = data.horaSalida || '00:00';
+    return {
+      id,
+      from: data.origen, to: data.destino,
+      originAirport: data.aeropuertoSalida, destAirport: data.aeropuertoLlegada,
+      fullDate: formatDateEs(data.fechaIso),
+      date: relativeDateLabel(data.fechaIso),
+      time: horaSalida + ' hrs',
+      departureIso: data.fechaIso + 'T' + horaSalida + ':00',
+      aircraft: data.aeronave, tag: data.categoria,
+      pax: data.capacidad + ' pasajeros',
+      price: '$' + Number(data.precio).toLocaleString('es-MX') + ' MXN',
+      img: data.fotoUrl || FALLBACK_IMG[data.destino] || 'assets/route-cdmx.jpg',
+      taken: data.estatus === 'Reservado' || locallyTaken.has(id),
+      activo: data.activo !== false,
+    };
+  }
+
+  let favoriteRoutes = ['CDMX→Cancún', 'CDMX→Los Cabos'];
+  function routeKey(f){ return f.from + '→' + f.to; }
+  function isFavorite(f){ return favoriteRoutes.includes(routeKey(f)); }
+  function toggleFavorite(f){
+    const key = routeKey(f);
+    const idx = favoriteRoutes.indexOf(key);
+    if (idx === -1) favoriteRoutes.push(key); else favoriteRoutes.splice(idx, 1);
+    renderLists();
+  }
+
+  const HEART_PATH = 'M12 21s-7.5-4.6-10-9.1C.5 8.5 2 5 5.5 5c2 0 3.5 1.2 4.5 2.8C11 6.2 12.5 5 14.5 5 18 5 19.5 8.5 22 11.9 19.5 16.4 12 21 12 21z';
+
+  function favButton(f){
+    const active = isFavorite(f) ? ' active' : '';
+    return `<button class="fav-btn${active}" data-fav-id="${f.id}" aria-label="Guardar ruta favorita" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${HEART_PATH}"/></svg></button>`;
+  }
+
+  function renderFlightRow(f){
+    const tier = tierForFlight(f.departureIso);
+    const t = TIER_META[tier];
+    const urgent = tier === 'Última oportunidad' ? ' urgent' : '';
+    return `<div class="flight-row" data-id="${f.id}" style="margin-bottom:10px;">
+      <div class="thumb"><img src="${f.img}" alt="${f.to}"><span class="badge ${t.cls}">${tier}</span>${favButton(f)}</div>
+      <div class="body">
+        <div class="route">${f.from} → ${f.to}</div>
+        <div class="meta">${f.aircraft} · ${f.date}</div>
+        <div class="countdown${urgent}" data-departure="${f.departureIso}">—</div>
+        <div class="price">${f.price}</div>
+      </div>
+    </div>`;
+  }
+
+  function formatCountdown(departureIso){
+    const diff = new Date(departureIso).getTime() - Date.now();
+    if (isNaN(diff)) return '';
+    if (diff <= 0) return 'Vuelo en curso';
+    const totalMin = Math.floor(diff / 60000);
+    const days = Math.floor(totalMin / 1440);
+    const hours = Math.floor((totalMin % 1440) / 60);
+    const mins = totalMin % 60;
+    const parts = [];
+    if (days > 0) parts.push(days + 'd');
+    if (days > 0 || hours > 0) parts.push(hours + 'h');
+    parts.push(mins + 'm');
+    return 'Cierra en ' + parts.join(' ');
+  }
+  function updateCountdowns(){
+    document.querySelectorAll('[data-departure]').forEach(el => {
+      const iso = el.dataset.departure;
+      el.textContent = iso ? formatCountdown(iso) : '—';
+    });
+  }
+  setInterval(updateCountdowns, 60000);
+
+  let activeSearch = null; // {origin, destino}
+
+  function matchesSearch(f){
+    if (!activeSearch) return true;
+    const okOrigin = activeSearch.origin === 'Cualquiera' || f.from === activeSearch.origin;
+    const okDestino = activeSearch.destino === 'Cualquiera' || f.to === activeSearch.destino;
+    return okOrigin && okDestino;
+  }
+
+  function searchRouteLabel(){
+    const o = activeSearch.origin === 'Cualquiera' ? 'cualquier origen' : activeSearch.origin;
+    const d = activeSearch.destino === 'Cualquiera' ? 'cualquier destino' : activeSearch.destino;
+    return o + ' → ' + d;
+  }
+
+  function renderFavorites(){
+    const container = document.getElementById('route-chips');
+    if (favoriteRoutes.length === 0) {
+      container.innerHTML = '<div class="fav-empty">Personaliza tu experiencia. Guarda tus rutas favoritas y descubre nuevas oportunidades de vuelo.</div>';
+      return;
+    }
+    container.innerHTML = favoriteRoutes.map(key => {
+      const [from, to] = key.split('→');
+      const routeFlights = FLIGHTS.filter(f => f.from === from && f.to === to && isLiveFlight(f));
+      const availableCount = routeFlights.filter(f => !f.taken).length;
+      const sample = routeFlights[0];
+      const availText = availableCount > 0
+        ? (availableCount + (availableCount === 1 ? ' disponible' : ' disponibles'))
+        : 'Sin vuelos por ahora';
+      return `<div class="route-chip fav-chip" data-from="${from}" data-to="${to}">
+        <img src="${sample ? sample.img : ''}" alt="${to}">
+        <div class="rc-body">
+          <div class="rc-r">${from} → ${to}</div>
+          <div class="rc-p${availableCount === 0 ? ' muted' : ''}">${availText}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderAdminFlightList(){
+    const container = document.getElementById('admin-flight-list');
+    if (!container) return;
+    const notExpired = FLIGHTS.filter(f => new Date(f.departureIso).getTime() > Date.now());
+    if (notExpired.length === 0) {
+      container.innerHTML = '<p style="font-size:12px; color:var(--plata-aerodinamica); text-align:center; padding:10px;">Todavía no hay vuelos publicados.</p>';
+      return;
+    }
+    container.innerHTML = notExpired.map(f => `
+      <div class="alert-row">
+        <div>
+          <div class="r">${f.from} → ${f.to}</div>
+          <div class="s">${f.aircraft} · ${f.date}${f.taken ? ' · Reservado' : ''}</div>
+        </div>
+        <div class="toggle admin-toggle${f.activo ? '' : ' off'}" data-id="${f.id}" title="${f.activo ? 'Visible para clientes' : 'Oculto para clientes'}"></div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('admin-flight-list').addEventListener('click', async (e) => {
+    const toggleEl = e.target.closest('.admin-toggle');
+    if (!toggleEl) return;
+    const id = toggleEl.dataset.id;
+    const f = FLIGHTS.find(fl => fl.id === id);
+    if (!f) return;
+    const newVal = !f.activo;
+    f.activo = newVal;
+    renderAdminFlightList();
+    renderLists();
+    if (db) {
+      try {
+        await db.collection('empty_legs').doc(id).update({ activo: newVal });
+      } catch (err) {
+        f.activo = !newVal;
+        renderAdminFlightList();
+        renderLists();
+      }
+    }
+  });
+
+  function renderLists(){
+    renderAdminFlightList();
+    const availableTotal = FLIGHTS.filter(f => isLiveFlight(f) && !f.taken).length;
+    document.getElementById('home-cta-count').textContent = availableTotal + (availableTotal === 1 ? ' Empty Leg disponible' : ' Empty Legs disponibles');
+    renderFavorites();
+
+    const matches = FLIGHTS.filter(isLiveFlight).filter(matchesSearch);
+    const availableMatches = matches.filter(f => !f.taken);
+    const vuelosList = document.getElementById('flight-list-vuelos');
+    const emptyState = document.getElementById('empty-state');
+    const resultsLabel = document.getElementById('results-label');
+    const clearLink = document.getElementById('clear-search');
+    const popularLabel = document.getElementById('popular-label');
+    const chips = document.getElementById('route-chips');
+
+    if (activeSearch) {
+      resultsLabel.textContent = 'Resultados: ' + searchRouteLabel();
+      clearLink.style.display = 'inline';
+      popularLabel.style.display = 'none';
+      chips.style.display = 'none';
+    } else {
+      resultsLabel.textContent = 'Todos los vuelos';
+      clearLink.style.display = 'none';
+      popularLabel.style.display = '';
+      chips.style.display = '';
+    }
+
+    if (availableMatches.length === 0) {
+      vuelosList.innerHTML = '';
+      vuelosList.style.display = 'none';
+      emptyState.style.display = 'block';
+      if (activeSearch) {
+        const o = activeSearch.origin === 'Cualquiera' ? 'cualquier origen' : activeSearch.origin;
+        const d = activeSearch.destino === 'Cualquiera' ? 'cualquier destino' : activeSearch.destino;
+        document.getElementById('empty-sub').textContent = 'Por el momento no hay vuelos disponibles de ' + o + ' a ' + d + '. Activa una alerta para recibir una notificación cuando se publique un nuevo vuelo en esta ruta.';
+        document.getElementById('create-alert-btn').style.display = 'inline-flex';
+        document.getElementById('create-alert-btn').textContent = 'Crear alerta para esta ruta';
+        document.getElementById('create-alert-btn').disabled = false;
+      } else {
+        document.getElementById('empty-sub').textContent = 'Por ahora no hay empty legs activos.';
+        document.getElementById('create-alert-btn').style.display = 'none';
+      }
+    } else {
+      vuelosList.style.display = '';
+      vuelosList.innerHTML = availableMatches.map(renderFlightRow).join('');
+      emptyState.style.display = 'none';
+    }
+    updateCountdowns();
+  }
+
+  document.getElementById('search-submit').addEventListener('click', () => {
+    activeSearch = {
+      origin: document.getElementById('search-origin').value,
+      destino: document.getElementById('search-destino').value,
+    };
+    renderLists();
+  });
+
+  document.getElementById('clear-search').addEventListener('click', () => {
+    activeSearch = null;
+    document.getElementById('search-origin').value = 'Cualquiera';
+    document.getElementById('search-destino').value = 'Cualquiera';
+    renderLists();
+  });
+
+  document.getElementById('create-alert-btn').addEventListener('click', () => {
+    if (!activeSearch) return;
+    const btn = document.getElementById('create-alert-btn');
+    const row = document.createElement('div');
+    row.className = 'alert-row';
+    row.innerHTML = `<div><div class="r">${searchRouteLabel()}</div><div class="s">Activada</div></div><div class="toggle"></div>`;
+    document.getElementById('alert-list').prepend(row);
+    btn.textContent = '✓ Alerta creada';
+    btn.disabled = true;
+  });
+
+  document.getElementById('route-chips').addEventListener('click', (e) => {
+    const chip = e.target.closest('.fav-chip');
+    if (!chip) return;
+    activeSearch = { origin: chip.dataset.from, destino: chip.dataset.to };
+    document.getElementById('search-origin').value = chip.dataset.from;
+    document.getElementById('search-destino').value = chip.dataset.to;
+    renderLists();
+  });
+
+  let currentFlightId = null;
+  let lastListTab = 'home';
+  let previousViewName = 'home';
+
+  function showView(name){
+    const current = document.querySelector('.view.active');
+    if (current) previousViewName = current.id.replace('view-', '');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    const bar = document.getElementById('tabbar');
+    const tabs = ['home', 'vuelos', 'alerts', 'account', 'admin'];
+    bar.style.display = tabs.includes(name) ? 'flex' : 'none';
+    if (tabs.includes(name)) lastListTab = name;
+  }
+
+  function bindDynamicNav(container){
+    container.querySelectorAll('[data-nav]').forEach(el => {
+      el.addEventListener('click', () => showView(el.dataset.nav));
+    });
+  }
+
+  function renderReservationsPage(){
+    const body = document.getElementById('reservaciones-body');
+    if (myReservations.length === 0) {
+      body.innerHTML = `<div class="empty-sub-state">
+        <div class="empty-icon">🧳</div>
+        <p>Aún no tienes reservaciones. Explora los Empty Legs disponibles y reserva tu próximo vuelo.</p>
+        <button type="button" class="cta block" data-nav="vuelos">Explorar rutas</button>
+      </div>`;
+      bindDynamicNav(body);
+      return;
+    }
+    body.innerHTML = myReservations.map(r => `
+      <div class="reservation-card">
+        <img src="${r.img}" alt="${r.to}">
+        <div class="rbody">
+          <div class="route">${r.from} → ${r.to}</div>
+          <div class="meta">${r.aircraft} · ${r.fullDate} · ${r.time}</div>
+          <div class="price">${r.price}</div>
+          <span class="reservation-status">Confirmado</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  let savedCard = null;
+
+  function renderPaymentMethodsPage(){
+    const body = document.getElementById('pagos-body');
+    if (savedCard) {
+      body.innerHTML = `
+        <div class="payment-card">
+          <div class="pc-icon">TARJETA</div>
+          <div style="flex:1;">
+            <div class="pc-number">•••• •••• •••• ${savedCard.last4}</div>
+            <div class="pc-meta">${savedCard.name} · Vence ${savedCard.expiry}</div>
+          </div>
+          <button type="button" class="mini-remove-btn" id="payment-remove-btn">Eliminar</button>
+        </div>
+        <p style="font-size:11.5px; color:var(--plata-aerodinamica); line-height:1.6; margin-top:14px;">Esta tarjeta se usará para los cargos recurrentes de membresía VisionAir una vez que el programa esté disponible. [PENDIENTE DE CLIENTE] procesador de pago definitivo.</p>
+      `;
+      document.getElementById('payment-remove-btn').addEventListener('click', () => {
+        savedCard = null;
+        renderPaymentMethodsPage();
+      });
+    } else {
+      body.innerHTML = `
+        <div class="frow"><div class="ffield"><label>Nombre en la tarjeta</label><input type="text" id="card-name" placeholder="Arturo Pérez"></div></div>
+        <div class="frow"><div class="ffield"><label>Número de tarjeta</label><input type="text" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19"></div></div>
+        <div class="frow two">
+          <div class="ffield"><label>Vencimiento</label><input type="text" id="card-expiry" placeholder="MM/AA"></div>
+          <div class="ffield"><label>CVV</label><input type="text" id="card-cvv" placeholder="123"></div>
+        </div>
+        <button type="button" class="cta block" id="card-save-btn" style="margin-top:6px;">Guardar tarjeta</button>
+        <p style="font-size:11.5px; color:var(--plata-aerodinamica); line-height:1.6; margin-top:14px; text-align:center;">Se usará para los cargos recurrentes de membresía una vez que esté disponible. Prototipo — no se procesa ningún cobro real.</p>
+      `;
+      document.getElementById('card-save-btn').addEventListener('click', () => {
+        const name = document.getElementById('card-name').value.trim();
+        const number = document.getElementById('card-number').value.replace(/\D/g, '');
+        const expiry = document.getElementById('card-expiry').value.trim();
+        if (name.length < 2 || number.length < 12 || !expiry) return;
+        savedCard = { name, last4: number.slice(-4), expiry };
+        renderPaymentMethodsPage();
+      });
+    }
+  }
+
+  function renderSavedRoutesPage(){
+    const body = document.getElementById('rutas-body');
+    if (favoriteRoutes.length === 0) {
+      body.innerHTML = `<div class="empty-sub-state">
+        <div class="empty-icon">♡</div>
+        <p>Aún no guardas rutas favoritas. Tócalas desde Vuelos para encontrarlas aquí más rápido.</p>
+        <button type="button" class="cta block" data-nav="vuelos">Explorar rutas</button>
+      </div>`;
+      bindDynamicNav(body);
+      return;
+    }
+    body.innerHTML = favoriteRoutes.map(key => {
+      const [from, to] = key.split('→');
+      const routeFlights = FLIGHTS.filter(f => f.from === from && f.to === to && isLiveFlight(f));
+      const availableCount = routeFlights.filter(f => !f.taken).length;
+      const sample = routeFlights[0];
+      const availText = availableCount > 0
+        ? (availableCount + (availableCount === 1 ? ' disponible' : ' disponibles'))
+        : 'Sin vuelos por ahora';
+      return `<div class="reservation-card saved-route-card" data-from="${from}" data-to="${to}">
+        <img src="${sample ? sample.img : (FALLBACK_IMG[to] || 'assets/route-cdmx.jpg')}" alt="${to}">
+        <div class="rbody">
+          <div class="route">${from} → ${to}</div>
+          <div class="meta${availableCount === 0 ? ' muted' : ''}">${availText}</div>
+        </div>
+        <button type="button" class="mini-remove-btn rm-fav" data-key="${key}">Quitar</button>
+      </div>`;
+    }).join('');
+    body.querySelectorAll('.saved-route-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.rm-fav')) return;
+        activeSearch = { origin: card.dataset.from, destino: card.dataset.to };
+        document.getElementById('search-origin').value = card.dataset.from;
+        document.getElementById('search-destino').value = card.dataset.to;
+        renderLists();
+        showView('vuelos');
+      });
+    });
+    body.querySelectorAll('.rm-fav').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = favoriteRoutes.indexOf(btn.dataset.key);
+        if (idx !== -1) favoriteRoutes.splice(idx, 1);
+        renderSavedRoutesPage();
+        renderLists();
+      });
+    });
+  }
+
+  function openDetail(id){
+    const f = FLIGHTS.find(fl => fl.id === id);
+    if (!f) return;
+    currentFlightId = id;
+    const tier = tierForFlight(f.departureIso);
+    const t = TIER_META[tier];
+    document.getElementById('detail-img').src = f.img;
+    document.getElementById('detail-img').alt = f.to;
+    document.getElementById('detail-route').textContent = f.from + ' → ' + f.to;
+    const chip = document.getElementById('detail-chip');
+    chip.textContent = tier;
+    chip.className = 'detail-chip ' + t.cls;
+    document.getElementById('detail-origin-airport').textContent = f.originAirport;
+    document.getElementById('detail-dest-airport').textContent = f.destAirport;
+    document.getElementById('detail-date').textContent = f.fullDate;
+    document.getElementById('detail-time').textContent = f.time;
+    document.getElementById('detail-aircraft').textContent = f.aircraft;
+    document.getElementById('detail-tag').textContent = f.tag;
+    document.getElementById('detail-pax').textContent = f.pax;
+    document.getElementById('detail-availability').textContent = f.taken ? 'Reservado' : 'Disponible';
+    document.getElementById('detail-price').textContent = f.price;
+    document.getElementById('detail-sticky-price').textContent = f.price;
+    document.getElementById('detail-countdown').dataset.departure = f.departureIso;
+    showView('detail');
+    updateCountdowns();
+  }
+
+  document.getElementById('flight-list-vuelos').addEventListener('click', (e) => {
+    const favBtn = e.target.closest('.fav-btn');
+    if (favBtn) {
+      e.stopPropagation();
+      const f = FLIGHTS.find(fl => fl.id === favBtn.dataset.favId);
+      if (f) toggleFavorite(f);
+      return;
+    }
+    const row = e.target.closest('.flight-row');
+    if (!row || row.classList.contains('is-taken')) return;
+    openDetail(row.dataset.id);
+  });
+
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    el.addEventListener('click', () => {
+      let target = el.dataset.nav;
+      if (target === 'pay') {
+        const f = FLIGHTS.find(fl => fl.id === currentFlightId);
+        if (f) {
+          document.getElementById('pay-route').textContent = f.from + ' → ' + f.to;
+          document.getElementById('pay-meta').textContent = f.aircraft;
+          document.getElementById('pay-price').textContent = f.price;
+        }
+      }
+      if (target === 'reservaciones') renderReservationsPage();
+      if (target === 'pagos') renderPaymentMethodsPage();
+      if (target === 'rutas') renderSavedRoutesPage();
+      if (target === 'home' && el.classList.contains('back-btn')) target = lastListTab;
+      showView(target);
+    });
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => showView(btn.dataset.tab));
+  });
+
+  let myReservations = [];
+
+  document.getElementById('pay-submit').addEventListener('click', () => {
+    const f = FLIGHTS.find(fl => fl.id === currentFlightId);
+    if (f) {
+      f.taken = true;
+      locallyTaken.add(f.id);
+      myReservations.unshift({ ...f });
+    }
+    renderLists();
+    showView('confirm');
+  });
+
+  // Push notification (toast UI ready for when real push is wired to service-worker.js)
+  const toast = document.getElementById('push-toast');
+  toast.addEventListener('click', () => {
+    toast.classList.remove('show');
+    openDetail(toast.dataset.id || '');
+  });
+
+  // ---- Admin: publish a new empty leg ----
+  let adminPhotoAssetUrl = null;
+
+  document.getElementById('admin-foto').addEventListener('change', async () => {
+    const file = document.getElementById('admin-foto').files[0];
+    if (!file || !assetsCap) return;
+    try {
+      const res = await assetsCap.upload(file);
+      adminPhotoAssetUrl = res.url;
+    } catch (e) {
+      adminPhotoAssetUrl = null;
+    }
+  });
+
+  document.getElementById('admin-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const statusEl = document.getElementById('admin-status');
+    statusEl.textContent = '';
+    const required = ['admin-origen','admin-destino','admin-aerop-salida','admin-aerop-llegada','admin-fecha','admin-hora','admin-aeronave','admin-categoria','admin-capacidad','admin-precio'];
+    const missing = required.some(id => !document.getElementById(id).value);
+    if (missing) {
+      statusEl.style.color = 'var(--rojo-guindo)';
+      statusEl.textContent = 'Falta llenar algunos campos obligatorios.';
+      return;
+    }
+
+    const data = {
+      origen: document.getElementById('admin-origen').value,
+      destino: document.getElementById('admin-destino').value,
+      aeropuertoSalida: document.getElementById('admin-aerop-salida').value.trim(),
+      aeropuertoLlegada: document.getElementById('admin-aerop-llegada').value.trim(),
+      fechaIso: document.getElementById('admin-fecha').value,
+      horaSalida: document.getElementById('admin-hora').value,
+      aeronave: document.getElementById('admin-aeronave').value.trim(),
+      categoria: document.getElementById('admin-categoria').value,
+      capacidad: parseInt(document.getElementById('admin-capacidad').value, 10),
+      precio: parseInt(document.getElementById('admin-precio').value, 10),
+      notas: document.getElementById('admin-notas').value.trim(),
+      fotoUrl: adminPhotoAssetUrl,
+      estatus: 'Disponible',
+      activo: true,
+      creadoEn: Date.now(),
+    };
+
+    const btn = document.getElementById('admin-submit');
+    btn.disabled = true;
+    btn.textContent = 'Publicando…';
+    try {
+      if (db) {
+        await db.collection('empty_legs').add(data);
+      } else {
+        const id = 'local_' + Date.now();
+        FLIGHTS.unshift(mapDocToFlight(id, data));
+        renderLists();
+      }
+      statusEl.style.color = '#2f8f4e';
+      statusEl.textContent = '¡Vuelo publicado! Ya está visible en la app.';
+      document.getElementById('admin-form').reset();
+      adminPhotoAssetUrl = null;
+    } catch (err) {
+      statusEl.style.color = 'var(--rojo-guindo)';
+      statusEl.textContent = 'No se pudo publicar. Intenta de nuevo.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Publicar vuelo';
+    }
+  });
+
+  // ---- Pay sheet: arrastrar hacia abajo para cerrar ----
+  (function(){
+    const dragZone = document.getElementById('pay-drag-zone');
+    const sheet = document.querySelector('#view-pay .sheet');
+    let startY = 0, deltaY = 0, dragging = false;
+
+    function onDown(e){
+      dragging = true;
+      startY = e.clientY;
+      sheet.classList.add('dragging');
+      try { dragZone.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    function onMove(e){
+      if (!dragging) return;
+      deltaY = Math.max(0, e.clientY - startY);
+      sheet.style.transform = 'translateY(' + deltaY + 'px)';
+    }
+    function onUp(){
+      if (!dragging) return;
+      dragging = false;
+      sheet.classList.remove('dragging');
+      if (deltaY > 120) {
+        sheet.style.transform = 'translateY(100%)';
+        setTimeout(() => {
+          showView(previousViewName || 'detail');
+          sheet.style.transform = '';
+        }, 240);
+      } else {
+        sheet.style.transform = '';
+      }
+      deltaY = 0;
+    }
+
+    dragZone.addEventListener('pointerdown', onDown);
+    dragZone.addEventListener('pointermove', onMove);
+    dragZone.addEventListener('pointerup', onUp);
+    dragZone.addEventListener('pointercancel', onUp);
+  })();
+
+  function updateAdminVisibility(){
+    const btn = document.getElementById('admin-tab-btn');
+    if (btn) btn.style.display = canAdmin ? 'flex' : 'none';
+  }
+
+  // ---- Live data: load flights from the shared backend, with a local fallback ----
+  async function initCapabilities(){
+    try { db = await claude.use('db'); } catch (e) { db = null; }
+    try { userCap = await claude.use('user'); } catch (e) { userCap = null; }
+    try { assetsCap = await claude.use('assets'); } catch (e) { assetsCap = null; }
+
+    if (db && userCap) {
+      try { canAdmin = !!(await userCap.can('data.write')); } catch (e) { canAdmin = false; }
+    } else if (!db) {
+      canAdmin = true; // local preview fallback, so the admin tab can be reviewed without a live backend
+    } else {
+      canAdmin = false;
+    }
+    updateAdminVisibility();
+
+    if (db) {
+      db.collection('empty_legs').orderBy('creadoEn', 'desc').limit(100).onSnapshot((snap) => {
+        FLIGHTS = snap.docs.map(d => mapDocToFlight(d.id, d.data()));
+        renderLists();
+      }, (err) => {
+        FLIGHTS = DEMO_FLIGHTS.map(f => ({...f}));
+        renderLists();
+      });
+    } else {
+      FLIGHTS = DEMO_FLIGHTS.map(f => ({...f}));
+      renderLists();
+    }
+  }
+  initCapabilities();
+
+  // Initial state: start on the auth screen, tab bar hidden
+  showView('auth');
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    });
+  }
+</script>
+
+</body>
+</html>
