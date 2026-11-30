@@ -112,11 +112,10 @@
   #view-home{ background:var(--blanco-nube); }
   .app-header{
     background:var(--negro-carbono); color:#fff;
-    padding:calc(16px + env(safe-area-inset-top)) 20px 18px; display:flex; flex-direction:column; gap:10px;
+    padding:calc(16px + env(safe-area-inset-top)) 20px 18px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:14px;
   }
-  .header-logo{ height:34px; width:auto; display:block; margin-bottom:2px; align-self:flex-start; object-fit:contain; filter:brightness(0) invert(1); }
-  .greet-row{ display:flex; align-items:center; gap:12px; }
-  .header-logo.home{ height:44px; margin-bottom:0; flex-shrink:0; }
+  .header-logo{ height:30px; width:auto; display:block; flex-shrink:0; object-fit:contain; filter:brightness(0) invert(1); }
+  .app-header-text{ display:flex; flex-direction:column; gap:4px; text-align:left; min-width:0; }
   .app-header h2{ font-family:var(--sans); font-weight:900; text-transform:uppercase; letter-spacing:.01em; font-size:19px; margin-top:2px; }
   .app-header .sub{ font-size:12px; color:var(--plata-aerodinamica); }
   .app-header .back-link{ display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; color:var(--plata-aerodinamica); background:none; border:none; font-family:inherit; padding:0; cursor:pointer; }
@@ -178,12 +177,12 @@
   .empty-icon{ font-size:30px; margin-bottom:10px; opacity:.5; }
   .empty-sub{ font-size:13.5px; color:var(--negro-carbono); margin-bottom:18px; line-height:1.6; }
 
-  .chip-scroll{ display:flex; gap:10px; overflow-x:auto; overflow-y:hidden; height:116px; flex-shrink:0; padding-bottom:4px; margin:0 -16px; padding-left:16px; padding-right:16px; }
-  .route-chip{ flex:0 0 auto; width:128px; height:106px; background:#fff; border:1px solid #E7E4E1; border-radius:12px; overflow:hidden; }
-  .route-chip img{ width:100%; height:70px; object-fit:cover; }
-  .route-chip .rc-body{ padding:8px 10px; }
+  .chip-scroll{ display:flex; gap:10px; overflow-x:auto; overflow-y:hidden; height:150px; flex-shrink:0; padding-bottom:4px; margin:0 -16px; padding-left:16px; padding-right:16px; }
+  .route-chip{ flex:0 0 auto; width:140px; background:#fff; border:1px solid #E7E4E1; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .route-chip img{ width:100%; height:70px; object-fit:cover; flex-shrink:0; }
+  .route-chip .rc-body{ padding:8px 10px 10px; flex:1; }
   .route-chip .rc-r{ font-size:11px; font-weight:700; line-height:1.3; }
-  .route-chip .rc-p{ font-size:10px; color:var(--rojo-guindo); font-weight:800; margin-top:3px; }
+  .route-chip .rc-p{ font-size:10px; color:var(--rojo-guindo); font-weight:800; margin-top:4px; line-height:1.3; }
   .fav-chip{ cursor:pointer; }
   .fav-chip .rc-p.muted{ color:var(--plata-aerodinamica); }
   .fav-empty{
@@ -193,12 +192,19 @@
   }
 
   .flight-row{
-    display:flex; gap:12px; align-items:stretch;
-    background:#fff; border:1px solid #E7E4E1; border-radius:14px; overflow:hidden;
+    display:flex; gap:12px; align-items:center; padding:12px;
+    background:#fff; border:1px solid #E7E4E1; border-radius:14px;
     transition:transform .15s ease, box-shadow .15s ease;
   }
   .flight-row:active{ transform:scale(.98); }
-  .flight-row .thumb{ width:92px; flex-shrink:0; position:relative; }
+  .flight-row .body{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:5px; min-width:0; }
+  .flight-row .route{ font-family:var(--sans); font-size:14.5px; font-weight:700; }
+  .flight-row .fdate{ font-size:11.5px; color:var(--grafito-oscuro); }
+  .flight-row .aircraft-row{ display:flex; align-items:baseline; gap:8px; margin-top:2px; }
+  .flight-row .aircraft-name{ font-family:var(--sans); font-size:12.5px; font-weight:700; }
+  .flight-row .aircraft-cap{ font-size:10.5px; color:var(--plata-aerodinamica); }
+  .flight-row .thumb-col{ width:92px; flex-shrink:0; display:flex; flex-direction:column; gap:6px; }
+  .flight-row .thumb{ width:92px; height:80px; flex-shrink:0; position:relative; border-radius:10px; overflow:hidden; }
   .flight-row .thumb img{ width:100%; height:100%; object-fit:cover; }
   .flight-row .thumb .badge{
     position:absolute; bottom:6px; left:6px; font-size:8.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
@@ -212,12 +218,9 @@
   .flight-row .thumb .fav-btn svg{ width:14px; height:14px; }
   .flight-row .thumb .fav-btn.active{ color:var(--rojo-guindo-claro); }
   .flight-row .thumb .fav-btn.active svg{ fill:currentColor; }
-  .flight-row .body{ padding:10px 12px; flex:1; display:flex; flex-direction:column; justify-content:center; gap:4px; }
-  .flight-row .route{ font-family:var(--sans); font-size:14.5px; font-weight:700; }
-  .flight-row .meta{ font-size:11px; color:var(--plata-aerodinamica); }
-  .flight-row .countdown{ font-size:10.5px; font-weight:700; color:var(--plata-aerodinamica); margin-top:1px; }
-  .flight-row .countdown.urgent{ color:var(--rojo-guindo-claro); font-weight:800; }
-  .flight-row .price{ font-size:14.5px; font-weight:800; color:var(--rojo-guindo); margin-top:2px; }
+  .flight-row .price-block{ text-align:right; }
+  .flight-row .price{ font-size:13px; font-weight:800; color:var(--rojo-guindo); }
+  .flight-row .modality{ font-size:9px; color:var(--plata-aerodinamica); text-transform:uppercase; letter-spacing:.03em; margin-top:1px; }
 
   .t-anticipada{ background:rgba(17,17,17,.78); color:#fff; }
   .t-ultima{ background:var(--rojo-guindo); }
@@ -251,7 +254,14 @@
   .detail-stat .v.price-v{ color:var(--rojo-guindo); }
   .detail-tax-note{ font-size:11px; color:var(--plata-aerodinamica); margin-top:8px; }
   .detail-modality{ display:inline-flex; align-items:center; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--grafito-oscuro); background:var(--gris-niebla); padding:5px 10px; border-radius:20px; margin-top:12px; margin-left:8px; }
-  .detail-countdown{ font-size:12.5px; font-weight:700; color:var(--rojo-guindo); margin-top:12px; }
+  .detail-stat .v2{ font-size:11px; color:var(--plata-aerodinamica); margin-top:2px; }
+  .seat-selector{ display:flex; gap:10px; }
+  .seat-mode-btn{ flex:1; background:#fff; border:1px solid #E7E4E1; border-radius:10px; padding:11px; font-family:var(--sans); font-size:12.5px; font-weight:700; color:var(--negro-carbono); }
+  .seat-mode-btn.active{ background:var(--rojo-guindo); border-color:transparent; color:#fff; }
+  .seat-stepper{ display:flex; align-items:center; justify-content:center; gap:16px; margin-top:12px; padding:12px; border:1px solid #E7E4E1; border-radius:10px; }
+  .seat-step-btn{ width:34px; height:34px; border-radius:50%; border:1px solid #E7E4E1; background:#fff; font-size:18px; font-weight:700; color:var(--negro-carbono); display:flex; align-items:center; justify-content:center; }
+  .seat-stepper #seat-count{ font-family:var(--sans); font-weight:900; font-size:18px; min-width:24px; text-align:center; }
+  .seat-max{ font-size:11.5px; color:var(--plata-aerodinamica); }
   .detail-note{ font-size:12.5px; color:var(--grafito-oscuro); margin-top:10px; line-height:1.7; padding:14px; background:#fff; border:1px dashed #D9D4CF; border-radius:10px; }
 
   .sticky-bar{
@@ -408,10 +418,10 @@
   #view-home .home-hero h3{ color:#fff; }
   #view-home .home-hero p{ color:var(--plata-aerodinamica); }
   #view-home .section-label{ color:var(--plata-aerodinamica); }
-  #view-home .service-card{ background:#333333; border:1px solid rgba(154,23,28,.4); box-shadow:0 6px 18px rgba(0,0,0,.4); }
+  #view-home .service-card{ background:var(--blanco-nube); border:1px solid rgba(255,255,255,.1); box-shadow:0 6px 18px rgba(0,0,0,.4); }
   #view-home .service-icon{ box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 4px 10px rgba(97,11,15,.5); }
-  #view-home .service-title{ color:#fff; }
-  #view-home .service-sub{ color:var(--plata-aerodinamica); }
+  #view-home .service-title{ color:var(--negro-carbono); }
+  #view-home .service-sub{ color:var(--grafito-oscuro); }
   #view-home .info-card:not(.highlight){ background:var(--grafito-oscuro); border-color:rgba(255,255,255,.12); }
   #view-home .info-card:not(.highlight) h4{ color:#fff; }
   #view-home .home-cta{ background:var(--grafito-oscuro); border:1px solid rgba(255,255,255,.12); }
@@ -444,7 +454,8 @@
   #view-vuelos .fav-empty{ background:#333333; border-color:rgba(255,255,255,.2); color:var(--plata-aerodinamica); }
   #view-vuelos .flight-row{ background:#333333; border-color:rgba(255,255,255,.12); }
   #view-vuelos .flight-row .route{ color:#fff; }
-  #view-vuelos .flight-row .meta{ color:var(--plata-aerodinamica); }
+  #view-vuelos .flight-row .fdate{ color:var(--plata-aerodinamica); }
+  #view-vuelos .flight-row .aircraft-name{ color:#fff; }
   #view-vuelos .flight-row .price{ color:#fff; font-weight:900; }
   #view-vuelos .empty-sub{ color:var(--plata-aerodinamica); }
 
@@ -456,10 +467,14 @@
   #view-detail .detail-stat .v{ color:#fff; }
   #view-detail .detail-stat .v.price-v{ color:var(--rojo-guindo-claro); }
   #view-detail .detail-tax-note{ color:var(--plata-aerodinamica); }
-  #view-detail .detail-countdown{ color:var(--rojo-guindo-claro); }
   #view-detail .detail-note{ background:#333333; border-color:rgba(255,255,255,.2); color:var(--plata-aerodinamica); }
   #view-detail .sticky-bar{ background:var(--grafito-oscuro); border-top-color:rgba(255,255,255,.12); }
   #view-detail .sticky-bar .price{ color:#fff; }
+  #view-detail .seat-mode-btn{ background:#333333; border-color:rgba(255,255,255,.12); color:#fff; }
+  #view-detail .seat-mode-btn.active{ background:var(--rojo-guindo); }
+  #view-detail .seat-stepper{ background:#333333; border-color:rgba(255,255,255,.12); }
+  #view-detail .seat-step-btn{ background:#2B2B2B; border-color:rgba(255,255,255,.2); color:#fff; }
+  #view-detail .seat-stepper #seat-count{ color:#fff; }
 
   /* ---- Alertas ---- */
   #view-alerts{ background:var(--negro-carbono); }
@@ -627,11 +642,11 @@
     <!-- HOME -->
     <div class="view" id="view-home">
       <div class="app-header">
-        <div class="greet-row">
-          <img class="header-logo home" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
+        <div class="app-header-text">
           <h2 id="home-greeting">Hola</h2>
+          <div class="sub">Accede a rutas exclusivas de aviación privada</div>
         </div>
-        <div class="sub">Accede a rutas exclusivas de aviación privada</div>
+        <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
       </div>
       <div class="home-scroll">
         <div class="home-hero">
@@ -639,7 +654,6 @@
           <p>VisionAir te da acceso a oportunidades de aviación privada en México, con la exclusividad y la atención que mereces.</p>
         </div>
 
-        <div class="section-label">Explora nuestros servicios</div>
         <div class="service-grid">
           <div class="service-card" data-nav="vuelos">
             <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div>
@@ -653,6 +667,11 @@
           </div>
         </div>
 
+        <div class="home-cta">
+          <div class="home-cta-count" id="home-cta-count">— Empty Legs disponibles</div>
+          <button type="button" class="cta block" data-nav="vuelos">Explorar rutas</button>
+        </div>
+
         <div class="info-card highlight" data-nav="membership">
           <div>
             <h4>Membresías y beneficios</h4>
@@ -660,20 +679,17 @@
           </div>
           <span class="chev">›</span>
         </div>
-
-        <div class="home-cta">
-          <div class="home-cta-count" id="home-cta-count">— Empty Legs disponibles</div>
-          <button type="button" class="cta block" data-nav="vuelos">Explorar rutas</button>
-        </div>
       </div>
     </div>
 
     <!-- MEMBRESÍAS Y BENEFICIOS -->
     <div class="view" id="view-membership">
       <div class="app-header">
+        <div class="app-header-text">
+          <button type="button" class="back-link" data-nav="home"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+          <h2>Membresías y beneficios</h2>
+        </div>
         <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
-        <button type="button" class="back-link" data-nav="home"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
-        <h2>Membresías y beneficios</h2>
       </div>
       <div class="membership-body">
         <div class="membership-info-card">
@@ -688,9 +704,11 @@
     <!-- MEMBRESÍA Y TÉRMINOS -->
     <div class="view" id="view-terms">
       <div class="app-header">
+        <div class="app-header-text">
+          <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+          <h2>Membresía y términos</h2>
+        </div>
         <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
-        <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
-        <h2>Membresía y términos</h2>
       </div>
       <div class="membership-body">
         <div class="section-label">Información de membresía</div>
@@ -716,9 +734,11 @@
     <!-- VUELOS (board, estilo SkyAccess) -->
     <div class="view" id="view-vuelos">
       <div class="app-header">
+        <div class="app-header-text">
+          <h2>Empty Legs disponibles</h2>
+          <div class="sub">Rutas exclusivas · Reserva la aeronave completa</div>
+        </div>
         <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
-        <h2>Empty Legs disponibles</h2>
-        <div class="sub">Rutas exclusivas · Reserva la aeronave completa</div>
       </div>
       <div class="home-scroll">
         <div class="search-bar">
@@ -777,8 +797,7 @@
       <div class="detail-body">
         <div class="route" id="detail-route">—</div>
         <div class="detail-chip" id="detail-chip">—</div>
-        <span class="detail-modality">Aeronave completa</span>
-        <div class="detail-countdown" id="detail-countdown" data-departure="">—</div>
+        <span class="detail-modality" id="detail-modality">Aeronave completa</span>
 
         <div class="detail-section-label">Información del vuelo</div>
         <div class="detail-grid">
@@ -786,9 +805,20 @@
           <div class="detail-stat"><div class="k">Aeropuerto de llegada</div><div class="v" id="detail-dest-airport">—</div></div>
           <div class="detail-stat"><div class="k">Fecha de salida</div><div class="v" id="detail-date">—</div></div>
           <div class="detail-stat"><div class="k">Hora estimada</div><div class="v" id="detail-time">—</div></div>
-          <div class="detail-stat"><div class="k">Aeronave</div><div class="v" id="detail-aircraft">—</div></div>
-          <div class="detail-stat"><div class="k">Categoría</div><div class="v" id="detail-tag">—</div></div>
+          <div class="detail-stat"><div class="k">Aeronave</div><div class="v" id="detail-aircraft">—</div><div class="v2" id="detail-tag">—</div></div>
           <div class="detail-stat"><div class="k">Capacidad</div><div class="v" id="detail-pax">—</div></div>
+        </div>
+
+        <div class="detail-section-label">¿Cuántos asientos necesitas?</div>
+        <div class="seat-selector">
+          <button type="button" class="seat-mode-btn active" id="seat-mode-completa" data-mode="completa">Aeronave completa</button>
+          <button type="button" class="seat-mode-btn" id="seat-mode-asientos" data-mode="asientos">Por asiento</button>
+        </div>
+        <div class="seat-stepper" id="seat-stepper" style="display:none;">
+          <button type="button" class="seat-step-btn" id="seat-minus">−</button>
+          <span id="seat-count">1</span>
+          <span class="seat-max">de <span id="seat-max-label">—</span> asientos</span>
+          <button type="button" class="seat-step-btn" id="seat-plus">+</button>
         </div>
 
         <div class="detail-section-label">Detalles de reservación</div>
@@ -799,10 +829,10 @@
         <div class="detail-tax-note">Incluye impuestos y cargos aplicables.</div>
 
         <div class="detail-section-label">Atención personalizada</div>
-        <div class="detail-note">Tu reservación corresponde a la aeronave completa. Una vez confirmada, un asesor de VisionAir se pondrá en contacto contigo para coordinar los detalles finales de tu vuelo.</div>
+        <div class="detail-note">Una vez confirmada tu reservación, un asesor de VisionAir se pondrá en contacto contigo para coordinar los detalles finales de tu vuelo.</div>
       </div>
       <div class="sticky-bar">
-        <div class="price"><span>Aeronave completa</span><strong id="detail-sticky-price">—</strong></div>
+        <div class="price"><span id="detail-sticky-label">Aeronave completa</span><strong id="detail-sticky-price">—</strong></div>
         <button class="cta" data-nav="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m0 0l-5-5m5 5l-5 5"/></svg>Reservar</button>
       </div>
     </div>
@@ -842,9 +872,11 @@
     <!-- ALERTS -->
     <div class="view" id="view-alerts">
       <div class="app-header">
+        <div class="app-header-text">
+          <h2>Tus alertas</h2>
+          <div class="sub">Notificaciones al instante de tus rutas favoritas</div>
+        </div>
         <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
-        <h2>Tus alertas</h2>
-        <div class="sub">Notificaciones al instante de tus rutas favoritas</div>
       </div>
       <div class="alert-list" id="alert-list">
         <div class="alert-row"><div><div class="r">CDMX → Cancún</div><div class="s">Activada</div></div><div class="toggle"></div></div>
@@ -857,9 +889,11 @@
     <!-- ACCOUNT -->
     <div class="view" id="view-account">
       <div class="app-header">
+        <div class="app-header-text">
+          <h2>Cuenta</h2>
+          <div class="sub" id="account-name-sub">—</div>
+        </div>
         <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
-        <h2>Cuenta</h2>
-        <div class="sub" id="account-name-sub">—</div>
       </div>
       <div class="account-card">
         <div class="avatar" id="account-avatar">—</div>
@@ -878,9 +912,11 @@
     <!-- MIS RESERVACIONES -->
     <div class="view" id="view-reservaciones">
       <div class="app-header">
+        <div class="app-header-text">
+          <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+          <h2>Mis reservaciones</h2>
+        </div>
         <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
-        <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
-        <h2>Mis reservaciones</h2>
       </div>
       <div class="account-sub-body" id="reservaciones-body"></div>
     </div>
@@ -888,9 +924,11 @@
     <!-- MÉTODOS DE PAGO -->
     <div class="view" id="view-pagos">
       <div class="app-header">
+        <div class="app-header-text">
+          <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+          <h2>Métodos de pago</h2>
+        </div>
         <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
-        <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
-        <h2>Métodos de pago</h2>
       </div>
       <div class="account-sub-body" id="pagos-body"></div>
     </div>
@@ -898,9 +936,11 @@
     <!-- RUTAS GUARDADAS -->
     <div class="view" id="view-rutas">
       <div class="app-header">
+        <div class="app-header-text">
+          <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+          <h2>Rutas guardadas</h2>
+        </div>
         <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
-        <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
-        <h2>Rutas guardadas</h2>
       </div>
       <div class="account-sub-body" id="rutas-body"></div>
     </div>
@@ -908,9 +948,11 @@
     <!-- AYUDA -->
     <div class="view" id="view-ayuda">
       <div class="app-header">
+        <div class="app-header-text">
+          <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
+          <h2>Ayuda</h2>
+        </div>
         <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
-        <button type="button" class="back-link" data-nav="account"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Atrás</button>
-        <h2>Ayuda</h2>
       </div>
       <div class="account-sub-body">
         <p style="font-size:12.5px; line-height:1.6;">¿Necesitas ayuda con tu reservación o tu cuenta? Contáctanos directamente.</p>
@@ -930,9 +972,11 @@
     <!-- ADMIN -->
     <div class="view" id="view-admin">
       <div class="app-header">
+        <div class="app-header-text">
+          <h2>Panel de administración</h2>
+          <div class="sub">Publica un empty leg nuevo</div>
+        </div>
         <img class="header-logo" src="assets/logo-full-color.png" alt="VisionAir Aviation Group">
-        <h2>Panel de administración</h2>
-        <div class="sub">Publica un empty leg nuevo</div>
       </div>
       <div class="home-scroll">
         <div class="section-label">Publicar un vuelo nuevo</div>
@@ -961,8 +1005,9 @@
           <div class="section-label" style="margin-top:14px;">Fecha y hora</div>
           <div class="frow two" style="margin-bottom:10px;">
             <div class="ffield"><label>Fecha de salida</label><input id="admin-fecha" type="date" required></div>
-            <div class="ffield"><label>Hora estimada</label><input id="admin-hora" type="time" required></div>
+            <div class="ffield"><label>Hora de referencia (interna)</label><input id="admin-hora" type="time" required></div>
           </div>
+          <div class="ffield" style="margin-bottom:10px;"><label>Rango de horas para el cliente</label><input id="admin-rango-horas" placeholder="10:00 - 14:00 hrs" required></div>
 
           <div class="section-label" style="margin-top:14px;">Aeronave</div>
           <div class="ffield" style="margin-bottom:10px;"><label>Aeronave</label><input id="admin-aeronave" placeholder="Cessna Citation XLS" required></div>
@@ -1188,12 +1233,12 @@
   };
 
   const DEMO_FLIGHTS = [
-    {id:'demo1', from:'CDMX', to:'Cancún', date:'En 2 días', fullDate:'30 nov 2026', time:'14:30 hrs', departureIso:'2026-11-30T14:30:00', originAirport:'Aeropuerto Internacional de Toluca (TLC)', destAirport:'Aeropuerto Internacional de Cancún (CUN)', aircraft:'Cessna Citation XLS', tag:'Midsize Jet', pax:'8 pasajeros', price:'$38,900 MXN', img:'assets/route-cancun.jpg', taken:false, activo:true},
-    {id:'demo2', from:'CDMX', to:'Los Cabos', date:'En 5 días', fullDate:'3 dic 2026', time:'09:15 hrs', departureIso:'2026-12-03T09:15:00', originAirport:'Aeropuerto Internacional de Toluca (TLC)', destAirport:'Aeropuerto Internacional de Los Cabos (SJD)', aircraft:'Learjet 45', tag:'Light Jet', pax:'7 pasajeros', price:'$52,300 MXN', img:'assets/route-loscabos.jpg', taken:false, activo:true},
-    {id:'demo3', from:'Monterrey', to:'Houston', date:'En 10 días', fullDate:'8 dic 2026', time:'11:00 hrs', departureIso:'2026-12-08T11:00:00', originAirport:'Aeropuerto Internacional Mariano Escobedo (MTY)', destAirport:'Houston Hobby (HOU)', aircraft:'Bombardier Challenger 605', tag:'Heavy Jet', pax:'10 pasajeros', price:'$98,000 MXN', img:'assets/route-houston.jpg', taken:false, activo:true},
-    {id:'demo4', from:'Los Cabos', to:'CDMX', date:'En 22 días', fullDate:'20 dic 2026', time:'16:20 hrs', departureIso:'2026-12-20T16:20:00', originAirport:'Aeropuerto Internacional de Los Cabos (SJD)', destAirport:'Aeropuerto Internacional de Toluca (TLC)', aircraft:'Hawker 900XP', tag:'Midsize Jet', pax:'8 pasajeros', price:'$134,700 MXN', img:'assets/route-cdmx.jpg', taken:false, activo:true},
-    {id:'demo5', from:'CDMX', to:'Puerto Vallarta', date:'Mañana', fullDate:'29 nov 2026', time:'08:30 hrs', departureIso:'2026-11-29T08:30:00', originAirport:'Aeropuerto Internacional de Toluca (TLC)', destAirport:'Aeropuerto Internacional Lic. Gustavo Díaz Ordaz (PVR)', aircraft:'Citation CJ3', tag:'Light Jet', pax:'6 pasajeros', price:'$29,900 MXN', img:'assets/route-puertovallarta.jpg', taken:false, activo:true},
-    {id:'demo6', from:'Houston', to:'Monterrey', date:'En 3 días', fullDate:'1 dic 2026', time:'13:45 hrs', departureIso:'2026-12-01T13:45:00', originAirport:'Houston Hobby (HOU)', destAirport:'Aeropuerto Internacional Mariano Escobedo (MTY)', aircraft:'Citation X', tag:'Super Midsize', pax:'8 pasajeros', price:'$61,200 MXN', img:'assets/route-monterrey.jpg', taken:false, activo:true},
+    {id:'demo1', from:'CDMX', to:'Cancún', date:'En 2 días', fullDate:'Lunes, 30/11/26', time:'14:00 - 16:00 hrs', departureIso:'2026-11-30T14:30:00', originAirport:'Aeropuerto Internacional de Toluca (TLC)', destAirport:'Aeropuerto Internacional de Cancún (CUN)', aircraft:'Cessna Citation XLS', tag:'Midsize Jet', pax:'8 pasajeros', capacidad:8, price:'$38,900 MXN', precioNum:38900, img:'assets/route-cancun.jpg', taken:false, activo:true},
+    {id:'demo2', from:'CDMX', to:'Los Cabos', date:'En 5 días', fullDate:'Jueves, 03/12/26', time:'09:00 - 11:00 hrs', departureIso:'2026-12-03T09:15:00', originAirport:'Aeropuerto Internacional de Toluca (TLC)', destAirport:'Aeropuerto Internacional de Los Cabos (SJD)', aircraft:'Learjet 45', tag:'Light Jet', pax:'7 pasajeros', capacidad:7, price:'$52,300 MXN', precioNum:52300, img:'assets/route-loscabos.jpg', taken:false, activo:true},
+    {id:'demo3', from:'Monterrey', to:'Houston', date:'En 10 días', fullDate:'Martes, 08/12/26', time:'11:00 - 13:00 hrs', departureIso:'2026-12-08T11:00:00', originAirport:'Aeropuerto Internacional Mariano Escobedo (MTY)', destAirport:'Houston Hobby (HOU)', aircraft:'Bombardier Challenger 605', tag:'Heavy Jet', pax:'10 pasajeros', capacidad:10, price:'$98,000 MXN', precioNum:98000, img:'assets/route-houston.jpg', taken:false, activo:true},
+    {id:'demo4', from:'Los Cabos', to:'CDMX', date:'En 22 días', fullDate:'Domingo, 20/12/26', time:'16:00 - 18:00 hrs', departureIso:'2026-12-20T16:20:00', originAirport:'Aeropuerto Internacional de Los Cabos (SJD)', destAirport:'Aeropuerto Internacional de Toluca (TLC)', aircraft:'Hawker 900XP', tag:'Midsize Jet', pax:'8 pasajeros', capacidad:8, price:'$134,700 MXN', precioNum:134700, img:'assets/route-cdmx.jpg', taken:false, activo:true},
+    {id:'demo5', from:'CDMX', to:'Puerto Vallarta', date:'Mañana', fullDate:'Domingo, 29/11/26', time:'08:00 - 10:00 hrs', departureIso:'2026-11-29T08:30:00', originAirport:'Aeropuerto Internacional de Toluca (TLC)', destAirport:'Aeropuerto Internacional Lic. Gustavo Díaz Ordaz (PVR)', aircraft:'Citation CJ3', tag:'Light Jet', pax:'6 pasajeros', capacidad:6, price:'$29,900 MXN', precioNum:29900, img:'assets/route-puertovallarta.jpg', taken:false, activo:true},
+    {id:'demo6', from:'Houston', to:'Monterrey', date:'En 3 días', fullDate:'Martes, 01/12/26', time:'13:00 - 15:00 hrs', departureIso:'2026-12-01T13:45:00', originAirport:'Houston Hobby (HOU)', destAirport:'Aeropuerto Internacional Mariano Escobedo (MTY)', aircraft:'Citation X', tag:'Super Midsize', pax:'8 pasajeros', capacidad:8, price:'$61,200 MXN', precioNum:61200, img:'assets/route-monterrey.jpg', taken:false, activo:true},
   ];
 
   let FLIGHTS = [];
@@ -1202,8 +1247,13 @@
 
   function formatDateEs(iso){
     const [y, m, d] = iso.split('-').map(Number);
-    const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-    return d + ' ' + meses[m-1] + ' ' + y;
+    const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    const dateObj = new Date(y, m - 1, d);
+    const dia = dias[dateObj.getDay()];
+    const dd = String(d).padStart(2, '0');
+    const mm = String(m).padStart(2, '0');
+    const yy = String(y).slice(-2);
+    return dia.charAt(0).toUpperCase() + dia.slice(1) + ', ' + dd + '/' + mm + '/' + yy;
   }
   function relativeDateLabel(iso){
     const today = new Date(); today.setHours(0,0,0,0);
@@ -1222,11 +1272,13 @@
       originAirport: data.aeropuertoSalida, destAirport: data.aeropuertoLlegada,
       fullDate: formatDateEs(data.fechaIso),
       date: relativeDateLabel(data.fechaIso),
-      time: horaSalida + ' hrs',
+      time: data.rangoHoras || (horaSalida + ' hrs'),
       departureIso: data.fechaIso + 'T' + horaSalida + ':00',
       aircraft: data.aeronave, tag: data.categoria,
       pax: data.capacidad + ' pasajeros',
+      capacidad: Number(data.capacidad),
       price: '$' + Number(data.precio).toLocaleString('es-MX') + ' MXN',
+      precioNum: Number(data.precio),
       img: data.fotoUrl || FALLBACK_IMG[data.destino] || 'assets/route-cdmx.jpg',
       taken: data.estatus === 'Reservado' || locallyTaken.has(id),
       activo: data.activo !== false,
@@ -1253,39 +1305,22 @@
   function renderFlightRow(f){
     const tier = tierForFlight(f.departureIso);
     const t = TIER_META[tier];
-    const urgent = tier === 'Última oportunidad' ? ' urgent' : '';
     return `<div class="flight-row" data-id="${f.id}" style="margin-bottom:10px;">
-      <div class="thumb"><img src="${f.img}" alt="${f.to}"><span class="badge ${t.cls}">${tier}</span>${favButton(f)}</div>
       <div class="body">
         <div class="route">${f.from} → ${f.to}</div>
-        <div class="meta">${f.aircraft} · ${f.date}</div>
-        <div class="countdown${urgent}" data-departure="${f.departureIso}">—</div>
-        <div class="price">${f.price}</div>
+        <div class="fdate">${f.fullDate}</div>
+        <div class="aircraft-row"><span class="aircraft-name">${f.aircraft}</span><span class="aircraft-cap">${f.pax}</span></div>
+      </div>
+      <div class="thumb-col">
+        <div class="thumb"><img src="${f.img}" alt="${f.to}"><span class="badge ${t.cls}">${tier}</span>${favButton(f)}</div>
+        <div class="price-block">
+          <div class="price">${f.price}</div>
+          <div class="modality">Aeronave completa</div>
+        </div>
       </div>
     </div>`;
   }
 
-  function formatCountdown(departureIso){
-    const diff = new Date(departureIso).getTime() - Date.now();
-    if (isNaN(diff)) return '';
-    if (diff <= 0) return 'Vuelo en curso';
-    const totalMin = Math.floor(diff / 60000);
-    const days = Math.floor(totalMin / 1440);
-    const hours = Math.floor((totalMin % 1440) / 60);
-    const mins = totalMin % 60;
-    const parts = [];
-    if (days > 0) parts.push(days + 'd');
-    if (days > 0 || hours > 0) parts.push(hours + 'h');
-    parts.push(mins + 'm');
-    return 'Cierra en ' + parts.join(' ');
-  }
-  function updateCountdowns(){
-    document.querySelectorAll('[data-departure]').forEach(el => {
-      const iso = el.dataset.departure;
-      el.textContent = iso ? formatCountdown(iso) : '—';
-    });
-  }
-  setInterval(updateCountdowns, 60000);
 
   let activeSearch = null; // {origin, destino}
 
@@ -1413,7 +1448,6 @@
       vuelosList.innerHTML = availableMatches.map(renderFlightRow).join('');
       emptyState.style.display = 'none';
     }
-    updateCountdowns();
   }
 
   document.getElementById('search-submit').addEventListener('click', () => {
@@ -1608,12 +1642,73 @@
     document.getElementById('detail-tag').textContent = f.tag;
     document.getElementById('detail-pax').textContent = f.pax;
     document.getElementById('detail-availability').textContent = f.taken ? 'Reservado' : 'Disponible';
-    document.getElementById('detail-price').textContent = f.price;
-    document.getElementById('detail-sticky-price').textContent = f.price;
-    document.getElementById('detail-countdown').dataset.departure = f.departureIso;
+
+    seatMode = 'completa';
+    seatCount = 1;
+    document.getElementById('seat-mode-completa').classList.add('active');
+    document.getElementById('seat-mode-asientos').classList.remove('active');
+    document.getElementById('seat-stepper').style.display = 'none';
+    document.getElementById('seat-count').textContent = '1';
+    document.getElementById('seat-max-label').textContent = f.capacidad;
+    updateSeatPricing();
+
     showView('detail');
-    updateCountdowns();
   }
+
+  let seatMode = 'completa';
+  let seatCount = 1;
+
+  function updateSeatPricing(){
+    const f = FLIGHTS.find(fl => fl.id === currentFlightId);
+    if (!f) return;
+    let total, label;
+    if (seatMode === 'completa') {
+      total = f.precioNum;
+      label = 'Aeronave completa';
+    } else {
+      const porAsiento = Math.ceil(f.precioNum / f.capacidad);
+      total = porAsiento * seatCount;
+      label = seatCount + (seatCount === 1 ? ' asiento' : ' asientos');
+    }
+    const priceStr = '$' + total.toLocaleString('es-MX') + ' MXN';
+    document.getElementById('detail-price').textContent = priceStr;
+    document.getElementById('detail-sticky-price').textContent = priceStr;
+    document.getElementById('detail-modality').textContent = label;
+    document.getElementById('detail-sticky-label').textContent = label;
+  }
+
+  document.getElementById('seat-mode-completa').addEventListener('click', () => {
+    seatMode = 'completa';
+    document.getElementById('seat-mode-completa').classList.add('active');
+    document.getElementById('seat-mode-asientos').classList.remove('active');
+    document.getElementById('seat-stepper').style.display = 'none';
+    updateSeatPricing();
+  });
+  document.getElementById('seat-mode-asientos').addEventListener('click', () => {
+    seatMode = 'asientos';
+    seatCount = 1;
+    document.getElementById('seat-count').textContent = '1';
+    document.getElementById('seat-mode-asientos').classList.add('active');
+    document.getElementById('seat-mode-completa').classList.remove('active');
+    document.getElementById('seat-stepper').style.display = 'flex';
+    updateSeatPricing();
+  });
+  document.getElementById('seat-minus').addEventListener('click', () => {
+    if (seatCount > 1) {
+      seatCount--;
+      document.getElementById('seat-count').textContent = seatCount;
+      updateSeatPricing();
+    }
+  });
+  document.getElementById('seat-plus').addEventListener('click', () => {
+    const f = FLIGHTS.find(fl => fl.id === currentFlightId);
+    const max = f ? f.capacidad : 1;
+    if (seatCount < max) {
+      seatCount++;
+      document.getElementById('seat-count').textContent = seatCount;
+      updateSeatPricing();
+    }
+  });
 
   document.getElementById('flight-list-vuelos').addEventListener('click', (e) => {
     const favBtn = e.target.closest('.fav-btn');
@@ -1689,7 +1784,7 @@
     e.preventDefault();
     const statusEl = document.getElementById('admin-status');
     statusEl.textContent = '';
-    const required = ['admin-origen','admin-destino','admin-aerop-salida','admin-aerop-llegada','admin-fecha','admin-hora','admin-aeronave','admin-categoria','admin-capacidad','admin-precio'];
+    const required = ['admin-origen','admin-destino','admin-aerop-salida','admin-aerop-llegada','admin-fecha','admin-hora','admin-rango-horas','admin-aeronave','admin-categoria','admin-capacidad','admin-precio'];
     const missing = required.some(id => !document.getElementById(id).value);
     if (missing) {
       statusEl.style.color = 'var(--rojo-guindo)';
@@ -1704,6 +1799,7 @@
       aeropuertoLlegada: document.getElementById('admin-aerop-llegada').value.trim(),
       fechaIso: document.getElementById('admin-fecha').value,
       horaSalida: document.getElementById('admin-hora').value,
+      rangoHoras: document.getElementById('admin-rango-horas').value.trim(),
       aeronave: document.getElementById('admin-aeronave').value.trim(),
       categoria: document.getElementById('admin-categoria').value,
       capacidad: parseInt(document.getElementById('admin-capacidad').value, 10),
