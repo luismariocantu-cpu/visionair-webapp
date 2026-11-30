@@ -1,4 +1,4 @@
-const CACHE_NAME = 'visionair-v1';
+const CACHE_NAME = 'visionair-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -27,19 +27,18 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  // Red primero: siempre intenta la versión más reciente mientras haya conexión.
+  // Solo usa la caché si no hay internet — así no hace falta recargar dos veces para ver un cambio.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const network = fetch(event.request)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
 
