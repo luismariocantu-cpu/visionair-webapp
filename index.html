@@ -134,9 +134,17 @@
   .section-label .link{ font-size:10px; font-weight:800; letter-spacing:.03em; text-transform:none; color:var(--rojo-guindo); }
 
   /* ---- Home: institutional layout ---- */
-  .home-hero{ padding:4px 2px 2px; }
-  .home-hero h3{ font-family:var(--sans); font-weight:900; text-transform:uppercase; letter-spacing:.005em; font-size:13.5px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .home-hero p{ font-size:12.5px; color:var(--grafito-oscuro); margin-top:7px; line-height:1.6; }
+  .home-hero{
+    position:relative; overflow:hidden; border-radius:14px; min-height:190px;
+    padding:18px 16px 16px; display:flex; flex-direction:column; justify-content:flex-end;
+    background-image:url('assets/hero-sunset.jpg'); background-size:cover; background-position:center 60%;
+  }
+  .home-hero::before{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(17,17,17,.1) 0%, rgba(17,17,17,.55) 55%, rgba(17,17,17,.9) 100%);
+  }
+  .home-hero h3{ position:relative; z-index:1; font-family:var(--sans); font-weight:900; text-transform:uppercase; letter-spacing:.005em; font-size:13.5px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .home-hero p{ position:relative; z-index:1; font-size:12.5px; color:var(--grafito-oscuro); margin-top:7px; line-height:1.6; }
 
   .service-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .service-card{
@@ -650,7 +658,7 @@
       <div class="home-scroll">
         <div class="home-hero">
           <h3>Descubre una nueva forma de volar</h3>
-          <p>VisionAir te da acceso a oportunidades de aviación privada en México, con la exclusividad y la atención que mereces.</p>
+          <p>Accede a un mundo de oportunidades exclusivas en aviación privada, diseñadas para quienes valoran su tiempo, la privacidad y el lujo de volar con total libertad.</p>
         </div>
 
         <div class="service-grid">
